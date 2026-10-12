@@ -80,13 +80,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //  Student Assessment routes
     Route::controller(StudentAssessmentController::class)->group(function () {
-         Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
-         Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
-         Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
+        Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
+        Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
+        Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
 
 
-         //Submitted work
-         Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
+        //Submitted work
+        Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
 
 
     });
@@ -94,19 +94,19 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //  Teacher Assessment routes
     Route::controller(TeacherAssignmentController::class)->group(function () {
-     Route::get('teacher/assignments/subjects/{teacher_id}', 'subjects');
-     Route::get('teacher/assignments/books/{teacher_id}/{subject_id}', 'books');
-     Route::get('teacher/assignments/classes/{book_id}', 'class');
+        Route::get('teacher/assignments/subjects/{teacher_id}', 'subjects');
+        Route::get('teacher/assignments/books/{teacher_id}/{subject_id}', 'books');
+        Route::get('teacher/assignments/classes/{book_id}', 'class');
 
-     Route::get('teacher/assignments/all-assigned/{teacher_id}', 'getAssignedAssessments');
-     Route::get('teacher/assignments/questions/{assignment_id}', 'getAssignedQuestion');
-     Route::post('teacher/assignments/create', "assignAssignment");
-     Route::post('teacher/assignments/assigned/edit/{assignment_id}', 'editAssignedAssignment');
-     Route::get('teacher/assignments/assigned/delete/{assignment_id}', 'deleteAssignment');
+        Route::get('teacher/assignments/all-assigned/{teacher_id}', 'getAssignedAssessments');
+        Route::get('teacher/assignments/questions/{assignment_id}', 'getAssignedQuestion');
+        Route::post('teacher/assignments/create', "assignAssignment");
+        Route::post('teacher/assignments/assigned/edit/{assignment_id}', 'editAssignedAssignment');
+        Route::get('teacher/assignments/assigned/delete/{assignment_id}', 'deleteAssignment');
 
-     // Submitted work
-     Route::get('teacher/assignments/studentanswers/{teacher_id}/{book_id}/{section_id}', 'getSubmittedAssignments');
-     Route::post('teacher/assignments/feedback', 'storeTeacherfeedback');
+        // Submitted work
+        Route::get('teacher/assignments/studentanswers/{teacher_id}/{book_id}/{section_id}', 'getSubmittedAssignments');
+        Route::post('teacher/assignments/feedback', 'storeTeacherfeedback');
     });
 
     //Student Assignment routes

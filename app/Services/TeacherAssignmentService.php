@@ -29,7 +29,7 @@ class TeacherAssignmentService
         return $class;
     }
     public function getAssignment(int $teacherId){
-        $assignment = TeacherAssignment::where('teacher_id', $teacherId)->get();
+        $assignment = TeacherAssignment::where('teacher_id', $teacherId)->with("assignmentQuestions", "book", "class", "section")->get();
         return $assignment;
     }
     public function getAssignedQuestion(int $assignmentId)
