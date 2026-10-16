@@ -15,7 +15,7 @@ use App\Http\Controllers\StudentCourseController;
 use App\Http\Controllers\TeacherAssignmentController;
 use App\Http\Controllers\StudentAssignmentController;
 use Illuminate\Support\Facades\Route;
-
+ 
 // Unauthorized routes
 Route::post('login', [AuthController::class, 'apiLogin'])->name('api.login');
 Route::get('boards', [BoardController::class, 'apiIndex']);
@@ -116,6 +116,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('student/assignments/attempt/{assignmentId}/{studentId}', 'attemptAssignment');
 
         // Sumbited work
+
+        Route::get('student/assignments/answers/{attemptId}', 'getAnswerByAttemptId');
 
     });
 
