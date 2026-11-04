@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('student_id')->constrained('students')->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreignId('coding_lab_id')->constrained('teacher_coding_labs')->cascadeOnDelete()->cascadeOnUpdate();
             $table->enum('status', ['pending', 'submitted', 'checked'])->default('pending');
+            $table->text('feedback')->nullable();
             $table->timestamps();
         });
     }

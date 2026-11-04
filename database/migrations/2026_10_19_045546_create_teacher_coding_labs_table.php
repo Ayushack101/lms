@@ -22,7 +22,7 @@ return new class extends Migration
             $table->date('start_date');
             $table->date('end_date');
             $table->text('questions');
-            $table->text('description');
+            $table->text('code')->nullable();
             $table->timestamps();
         });
     }

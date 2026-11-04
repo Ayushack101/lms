@@ -35,6 +35,7 @@ Route::get('teachers', [TeacherController::class, 'apiIndex']);
 Route::middleware('auth:sanctum')->post('logout', [AuthController::class, 'apiLogout'])->name('api.logout');
 
 Route::middleware('auth:sanctum')->group(function () {
+
     Route::controller(TeacherController::class)->group(function () {
         Route::get('teachers', 'apiIndex')->name('api.teachers.index');
         Route::get('teachers/{id}', 'apiShow')->name('api.teachers.show');
@@ -160,6 +161,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('teacher/coding/project/edit/{project_id}', 'updateProject');
         Route::get('teacher/coding/project/delete/{project_id}', 'deleteProject');
         Route::delete('teacher/coding/project/delete/{project_id}', 'deleteProject');
+
+
+        // Submitted work
+        Route::get('teacher/coding/submitted-project/{teacher_id}/{book_id}/{section_id}', 'getSubmittedproject');
+        Route::post('teacher/coding/submitted-project/update', 'updateSubmittedproject');
     });
 
 
@@ -168,5 +174,5 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('student/coding/created-project/{teacher_id}/{class_id}/{section_id}', 'getProjetcs');
         Route::post('student/coding/project/attempt/{project_id}/{student_id}', 'submitProject');
     });
-
+       
 });

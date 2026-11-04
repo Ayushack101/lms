@@ -54,4 +54,16 @@ class TeacherCodingController extends Controller
         $delete = $this->teacherCodingService->deleteProject($projectId);
         return $delete;
     }
+
+    public function getSubmittedproject(int $teacherId, int $bookId, int $sectionId)
+    {
+        $projects = $this->teacherCodingService->getSubmittedProject($teacherId, $bookId, $sectionId);
+        return CodingResource::collection($projects);
+    }
+
+    public function updateSubmittedproject(Request $request)
+    {
+        $update = $this->teacherCodingService->updateSubmittedProject($request->all());
+        return $update;
+    }
 }

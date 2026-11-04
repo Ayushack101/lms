@@ -16,7 +16,7 @@ class TeacherCodingLab extends Model
         'start_date',
         'end_date',
         'questions',
-        'description',
+        'code',
 
     ];
     public function book()
@@ -40,7 +40,7 @@ class TeacherCodingLab extends Model
     }
     public function studentCodingLabAttempts()
     {
-        return $this->hasMany(StudentCodingLabAttempt::class);
+        return $this->hasMany(StudentCodingLabAttempt::class, 'coding_lab_id');
     }
 
 

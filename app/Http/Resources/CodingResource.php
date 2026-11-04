@@ -25,7 +25,7 @@ class CodingResource extends JsonResource
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'questions' => $this->questions,
-            'description' => $this->description,
+            'code' => $this->code,
 
 
             'teacher' => $this->whenLoaded('teacher'),
