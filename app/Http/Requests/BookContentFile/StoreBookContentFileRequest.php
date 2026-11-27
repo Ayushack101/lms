@@ -28,7 +28,7 @@ class StoreBookContentFileRequest extends FormRequest
             'thumbnail' => 'required|image|mimes:jpg,jpeg,png,webp|max:102400',
             'book_id' => 'required|exists:books,id',
             'content_id' => 'required|exists:contents,id',
-            'board_id' => 'required|exists:boards,id',
+            'series_id' => 'required|exists:series,id',
             'subject_id' => 'required|exists:subjects,id',
         ];
     }

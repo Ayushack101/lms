@@ -73,6 +73,7 @@
                                             <th>Subject Name</th>
                                             <th>Subject Code</th>
                                             <th>Board</th>
+                                            <th>Series</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
@@ -83,6 +84,7 @@
                                                 <td>{{ $subject->subject_name }}</td>
                                                 <td>{{ $subject->subject_code }}</td>
                                                 <td>{{ $subject->board ? $subject->board->board_name : 'N/A' }}</td>
+                                                <td>{{ $subject->series?->series_name ?? 'N/A' }}</td>
                                                 <td>
                                                     <a href="{{ route('subjects.edit', $subject->id) }}"><button type="button"
                                                             class='btn btn-primary edit-btn'> <i

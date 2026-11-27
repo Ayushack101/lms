@@ -28,6 +28,7 @@ class TeacherResource extends JsonResource
             'representative_name' => $this->representative_name,
             'representative_contact' => $this->representative_contact,
             'status' => $this->status,
+
             'user' => $this->whenLoaded('user'),
             'board' => $this->whenLoaded('board'),
             'classes' => $this->whenLoaded('classes'),
@@ -35,6 +36,7 @@ class TeacherResource extends JsonResource
             'books' => $this->whenLoaded('books'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'series' => $this->whenLoaded('series'),
         ];
     }
 }

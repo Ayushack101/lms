@@ -24,7 +24,8 @@ class AssesmentService
             'testTemplates' => $testTemplates,
         ];
     }
-  public function getSubjectsByBoard($board_id)
+
+    public function getSubjectsByBoard(int $board_id)
     {
         $subjects = Subject::where('board_id', $board_id)->select('id', 'subject_name')->get();
         return $subjects;
@@ -75,13 +76,13 @@ class AssesmentService
                 ->withInput();
         }
     }
-    public function getQuestions($id)
+    public function getQuestions(int $id)
     {
         $questions = Question::with('testTemplate')->where('test_template_id', $id)->get();
         return response()->json($questions);
     }
 
-    public function deleteTest($id)
+    public function deleteTest(int $id)
     {
         $test = TestTemplate::findOrFail($id);
 

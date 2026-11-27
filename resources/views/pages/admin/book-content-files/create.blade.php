@@ -51,34 +51,51 @@
                         <form action="{{ route('books.content.file.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             <input hidden type="text" name="content_id" value="{{ $content->id }}">
+
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label>Board *</label>
                                     <select id="board_id" name="board_id" class="form-control">
                                         <option value="">Select Board</option>
-                                        @foreach ($boards as $board)
-                                            <option value="{{ $board->id }}" {{ old('board_id') == $board->id ? 'selected' : '' }}>{{ $board->board_name }}</option>
+                                        @foreach ($boards as $b)
+                                            <option value="{{ $b->id }}" {{ old('board_id') == $b->id ? 'selected' : '' }}>{{ $b->board_name }}</option>
                                         @endforeach
                                     </select>
                                     <span class="text-danger">@error('board_id') {{ $message }} @enderror</span>
                                 </div>
                                 <div class="col-md-6 mb-3">
+                                    <label>Series *</label>
+                                    <select id="series_id" name="series_id" class="form-control" disabled>
+                                            <option value="">Select Series</option>
+                                            @foreach ($series as $s)
+                                                <option value="{{ $s->id }}"
+                                                    data-board-id="{{ $s->board_id }}"
+                                                    {{ old('series_id') == $s->id ? 'selected' : '' }}>
+                                                    {{ $s->series_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    <span class="text-danger">@error('series_id') {{ $message }} @enderror</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
                                     <label>Subject *</label>
-                                    <select id="subject_id" name="subject_id" class="form-control">
+                                    <select id="subject_id" name="subject_id" class="form-control" disabled>
                                         <option value="">Select Subject</option>
                                     </select>
                                     <span class="text-danger">@error('subject_id') {{ $message }} @enderror</span>
                                 </div>
-                            </div>
-
-                            <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label>Book *</label>
-                                    <select id="book_id" name="book_id" class="form-control">
+                                    <select id="book_id" name="book_id" class="form-control" disabled>
                                         <option value="">Select Book</option>
                                     </select>
                                     <span class="text-danger">@error('book_id') {{ $message }} @enderror</span>
                                 </div>
+                            </div>
+
+                            <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label>Title *</label>
                                     <input type="text" name="title" class="form-control" value="{{ old('title') }}">
@@ -189,81 +206,28 @@
 @endsection
 
 @push('scripts')
-    <script>
+   <script>
         $(document).ready(function () {
 
-            $('#toggleInputBtn').on('click', function () {
-                const $btn = $(this);
-                const currentMode = $btn.data('mode');
+            $('#toggleInputBtn').click(function () {
+                let mode = $(this).data('mode');
 
-                if (currentMode === 'text') {
-                    $('#textInputContainer').hide().find('input').prop('disabled', true);
-                    $('#fileInputContainer').show().find('input').prop('disabled', false);
-
-                    $btn.html('✏️ Switch to File Path Text').data('mode', 'file');
+                if (mode === 'text') {
+                    // Switch to file upload
+                    $('#textInputContainer').hide();
+                    $('#fileInputContainer').show();
+                    $(this).data('mode', 'file');
+                    $(this).text('📄 Switch to Text Input');
                 } else {
-                    $('#fileInputContainer').hide().find('input').prop('disabled', true);
-                    $('#textInputContainer').show().find('input').prop('disabled', false);
-
-                    $btn.html('📁 Switch to File Upload').data('mode', 'text');
+                    // Switch to text input
+                    $('#fileInputContainer').hide();
+                    $('#textInputContainer').show();
+                    $(this).data('mode', 'text');
+                    $(this).text('📁 Switch to File Upload');
                 }
             });
 
-            // Board change -> reload subjects
-            $('#board_id').on('change', function () {
-                let boardId = $(this).val();
-
-                if (!boardId) {
-                    alert("Please select board first");
-                    return;
-                }
-
-                $('#subject_id').html('<option value="">Loading...</option>');
-                $('#book_id').html('<option value="">Select Book</option>');
-
-                $.ajax({
-                    url: '{{ url("admin/get-subjects-by-board") }}/' + boardId,
-                    type: 'GET',
-                    success: function (response) {
-                        let subjects = response?.subjects || [];
-                        let subjectOptions = '<option value="">Select Subject</option>';
-
-                        $.each(subjects, function (i, subject) {
-                            subjectOptions += `<option value="${subject.id}">${subject.subject_name}</option>`;
-                        });
-
-                        $('#subject_id').html(subjectOptions);
-                        $('#book_id').html('<option value="">Select Book</option>');
-                    }
-                });
-            });
-
-            // Subject change -> reload books
-            $('#subject_id').on('change', function () {
-                let subjectId = $(this).val();
-
-                if (!subjectId) {
-                    alert("Please select subject first");
-                    return;
-                }
-
-                $('#book_id').html('<option value="">Loading...</option>');
-
-                $.ajax({
-                    url: '{{ url("admin/get-books-by-subject") }}/' + subjectId,
-                    type: 'GET',
-                    success: function (response) {
-                        let books = response?.books || [];
-                        let bookOptions = '<option value="">Select Book</option>';
-
-                        $.each(books, function (i, book) {
-                            bookOptions += `<option value="${book.id}">${book.book_name}</option>`;
-                        });
-
-                        $('#book_id').html(bookOptions);
-                    }
-                });
-            });
         });
     </script>
+    @include('pages.admin.course-dropdowns', ['selectedBook' => null])
 @endpush

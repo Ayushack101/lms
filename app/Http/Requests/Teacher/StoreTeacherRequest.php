@@ -29,9 +29,9 @@ class StoreTeacherRequest extends FormRequest
             'teacher_email' => 'required|string|email|max:255|unique:users,email', // user
             'school_name' => 'required|string|max:255',
             'school_address' => 'required|string',
-            'personal_address' => 'required|string',
+            'personal_address' => 'nullable|string',
             'principal_name' => 'required|string|max:255',
-            'dob' => 'required|date',
+            'dob' => 'nullable|date',
             'session_start' => 'required|string|max:255',
             'representative_name' => 'required|string|max:255',
             'representative_contact' => 'required|string|max:10',
@@ -43,6 +43,8 @@ class StoreTeacherRequest extends FormRequest
             'subject_books.*.subject_id' => 'required|exists:subjects,id',
             'subject_books.*.book_ids' => 'required|array|min:1',
             'subject_books.*.book_ids.*' => 'exists:books,id',
+            'series_ids' => 'required|array|min:1',
+            'series_ids.*' => 'exists:series,id',
         ];
     }
 }

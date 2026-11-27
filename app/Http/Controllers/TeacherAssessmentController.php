@@ -6,6 +6,7 @@ use App\Services\TeacherAssessmentService;
 use App\Services\TeacherCourseService;
 use App\Http\Requests\TeacherAssessments\storeRequest;
 use App\Http\Requests\TeacherAssessments\updateRequest;
+use App\Http\Resources\SeriesResources;
 use Illuminate\Http\Request;
 
 
@@ -13,10 +14,15 @@ class TeacherAssessmentController extends Controller
 {
     public function __construct(private TeacherAssessmentService $teacherAssessmentService, private TeacherCourseService $teacherCourseService)
     {}
-
-    public function subjects(int $teacherId)
+    public function series(int $board_id, int $teacher_id)
     {
-        return $this->teacherCourseService->getSubjectsByTeacher($teacherId);
+        $series = $this->teacherCourseService->getSeriesByBoard($board_id, $teacher_id);
+        // return $series;
+        return SeriesResources::collection($series);
+    }
+    public function subjects(int $series_id, int $teacherId)
+    {
+        return $this->teacherCourseService->getSubjectsByTeacher($series_id, $teacherId);
     }
 
     public function books(int $subjectId, int $teacherId)

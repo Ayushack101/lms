@@ -16,7 +16,7 @@ class UpdateBookContentFileRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request. 
+     * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -28,7 +28,7 @@ class UpdateBookContentFileRequest extends FormRequest
             'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:102400',
             'book_id' => 'required|exists:books,id',
             'content_id' => 'required|exists:contents,id',
-            'board_id' => 'required|exists:boards,id',
+            'series_id' => 'required|exists:series,id',
             'subject_id' => 'required|exists:subjects,id',
         ];
     }

@@ -71,6 +71,8 @@
                                         <tr>
                                             <th>#</th>
                                             <th>Book Name</th>
+                                            <th>Board</th>
+                                            <th>Series</th>
                                             <th>Subject</th>
                                             <th>Contents</th>
                                             <th>Action</th>
@@ -81,6 +83,8 @@
                                             <tr>
                                                 <td>{{ $loop->iteration}}</td>
                                                 <td>{{ $book->book_name }}</td>
+                                                <td>{{ $book->subject->board->board_name ?? "" }}</td>
+                                                <td>{{ $book->subject->series->series_name ?? "" }}</td>
                                                 <td>{{ $book->subject->subject_name ?? "" }}</td>
                                                 <td>
                                                     @foreach($book->contents as $content)

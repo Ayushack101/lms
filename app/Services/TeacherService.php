@@ -43,7 +43,7 @@ class TeacherService
                 'role' => 'teacher',
             ]);
 
-            $data['teacher_code'] = 'TE' . strtoupper(uniqid());
+            $data['teacher_code'] = 'TE'.strtoupper(uniqid());
             $data['user_id'] = $user->id;
 
             $teacher = Teacher::create($data);
@@ -60,6 +60,7 @@ class TeacherService
 
             // Attach classes to teacher
             $teacher->classes()->sync($data['class_ids']);
+            $teacher->series()->sync($data['series_ids']);
 
             DB::commit();
 
@@ -69,6 +70,7 @@ class TeacherService
                 'classes',
                 'subjects',
                 'books',
+                'series',
             ]);
 
         } catch (\Throwable $e) {
@@ -90,10 +92,11 @@ class TeacherService
         foreach ($teacher->subjects as $subject) {
             $subjectBooks[] = [
                 'subject_id' => $subject->id,
-                'book_ids' => $teacher->books()->where('books.subject_id', $subject->id)->pluck('books.id')->toArray()
+                'book_ids' => $teacher->books()->where('books.subject_id', $subject->id)->pluck('books.id')->toArray(),
             ];
 
         }
+
         return $subjectBooks;
     }
 
@@ -112,7 +115,7 @@ class TeacherService
                 'email' => $data['teacher_email'],
             ];
 
-            if (!empty($data['teacher_password'])) {
+            if (! empty($data['teacher_password'])) {
                 $userData['password'] = Hash::make($data['teacher_password']);
             }
 
@@ -139,6 +142,9 @@ class TeacherService
 
             // Attach classes to teacher
             $teacher->classes()->sync($data['class_ids']);
+
+            // Attach series to teacher
+            $teacher->series()->sync($data['series_ids']);
 
             DB::commit();
 

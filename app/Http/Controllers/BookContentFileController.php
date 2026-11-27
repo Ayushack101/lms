@@ -9,6 +9,7 @@ use App\Services\BookContentFileService;
 use App\Services\BookContentUploadService;
 use App\Services\BookService;
 use App\Services\ContentService;
+use App\Services\SeriesService;
 use App\Services\SubjectService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -17,9 +18,7 @@ use Illuminate\Http\Request;
 
 class BookContentFileController extends Controller
 {
-    public function __construct(private BookContentFileService $bookContentFileService, private BookContentUploadService $bookContentUploadService, private ContentService $contentService, private BookService $bookService, private SubjectService $subjectService, private BoardService $boardService)
-    {
-    }
+    public function __construct(private BookContentFileService $bookContentFileService, private BookContentUploadService $bookContentUploadService, private ContentService $contentService, private BookService $bookService, private SubjectService $subjectService, private BoardService $boardService, private SeriesService $seriesService) {}
 
     public function allBookContent(): View
     {
@@ -43,12 +42,15 @@ class BookContentFileController extends Controller
 
     public function create(int $id): View
     {
-        $boards = $this->boardService->all();
+        $series = $this->seriesService->getAllSeries();
         $content = $this->contentService->find($id);
+        $boards = $this->boardService->all();
 
         return view('pages.admin.book-content-files.create', [
-            'boards' => $boards,
+
             'content' => $content,
+            'series' => $series,
+            'boards' => $boards,
         ]);
     }
 
@@ -70,6 +72,13 @@ class BookContentFileController extends Controller
         ], 200);
     }
 
+    public function getSubjectsBySeries(int $seriesId): JsonResponse
+    {
+        return response()->json([
+            'subjects' => $this->subjectService->getSubjectsBySeries($seriesId),
+        ]);
+    }
+
     public function store(StoreBookContentFileRequest $request): RedirectResponse
     {
         $content = $this->contentService->find($request->input('content_id'));
@@ -82,13 +91,15 @@ class BookContentFileController extends Controller
     public function edit(int $id): View
     {
         $bookContentFile = $this->bookContentFileService->findWithSubjectAndBoard($id);
-        $boards = $this->boardService->all();
+        $series = $this->seriesService->getAllSeries();
         $content = $this->contentService->find($bookContentFile->content_id);
+        $boards = $this->boardService->all();
 
         return view('pages.admin.book-content-files.edit', [
             'bookContentFile' => $bookContentFile,
-            'boards' => $boards,
+            'series' => $series,
             'content' => $content,
+            'boards' => $boards,
         ]);
     }
 

@@ -16,7 +16,6 @@ class TeacherAssessmentService
     {
         $teacher = Teacher::where('id', $teacher_id)->first();
         $books = $teacher->books()->where('subject_id', $subjectId)->with('class')->orderBy('id', 'asc')->get();
-
         return $books;
     }
 
@@ -52,7 +51,7 @@ class TeacherAssessmentService
 
     public function getAssessmentByTeacher(int $teacher_id)
     {
-        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate.questions', 'class', 'book')->get();
+        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate.questions', 'class', 'book', 'section')->get();
         return $assessments;
     }
 
@@ -67,7 +66,7 @@ class TeacherAssessmentService
          return $assessment;
      }
 
-    public function getSubmitedWork(int $teacherId, $bookId, $sectionId)
+    public function getSubmitedWork(int $teacherId, int $bookId, int $sectionId)
     {
         $assessment = TeacherAssessment::where('teacher_id', $teacherId)->where('book_id', $bookId)->where('section_id', $sectionId)
             ->with([

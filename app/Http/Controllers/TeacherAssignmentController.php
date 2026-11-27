@@ -11,6 +11,7 @@ use App\Http\Resources\BookResource;
 use App\Http\Resources\ClassResource;
 use App\Http\Resources\AssignmentResource;
 use App\Http\Resources\AssignmentQuestionResource;
+use App\Http\Resources\SeriesResources;
 
 class TeacherAssignmentController extends Controller
 {
@@ -18,10 +19,16 @@ class TeacherAssignmentController extends Controller
     public function __construct(private TeacherAssignmentService $teacherAssignmentService, private TeacherCourseService $teacherCourseService)
     {
     }
-
-    public function subjects(int $teacherId)
+    public function series(int $board_id, int $teacher_id)
     {
-        $subjects = $this->teacherCourseService->getSubjectsByTeacher($teacherId);
+        $series = $this->teacherCourseService->getSeriesByBoard($board_id, $teacher_id);
+        // return $series;
+        return SeriesResources::collection($series);
+    }
+
+    public function subjects(int $series_id, int $teacherId)
+    {
+        $subjects = $this->teacherCourseService->getSubjectsByTeacher( $series_id, $teacherId);
         return SubjectResource::collection($subjects);
     }
 
@@ -29,7 +36,7 @@ class TeacherAssignmentController extends Controller
     {
        $books= $this->teacherAssignmentService->getBooksByTeacher($teacherId, $subjectId);
        return BookResource::collection($books);
-    } 
+    }
 
     public function class(int $bookId)
     {
