@@ -10,11 +10,17 @@ class Subject extends Model
         'subject_name',
         'subject_code',
         'board_id',
+        'series_id',
     ];
 
     public function board()
     {
-        return $this->belongsTo(Board::class);
+        return $this->belongsTo(Board::class, 'board_id');
+    }
+
+    public function series()
+    {
+        return $this->belongsTo(Series::class, 'series_id');
     }
 
     public function books()

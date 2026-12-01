@@ -29,6 +29,12 @@ class AssesmentController extends Controller
         ]);
     }
 
+    public function getSeries(int $board_id)
+    {
+        $subjects = $this->subjectService->getseriesByBoard($board_id);
+        return response()->json($subjects);
+    }
+
     public function getsubjects(int $board_id)
     {
         $subjects = $this->subjectService->getSubjectsByBoard($board_id);
@@ -45,12 +51,12 @@ class AssesmentController extends Controller
         return  $this->assesmentService->upload($request);
     }
 
-    public function deleteTest($id)
+    public function deleteTest(int $id)
     {
         return $this->assesmentService->deleteTest($id);
     }
 
-    public function getQuestions($id)
+    public function getQuestions(int $id)
     {
         return $this->assesmentService->getQuestions($id);
     }

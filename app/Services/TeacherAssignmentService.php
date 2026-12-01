@@ -93,29 +93,33 @@ class TeacherAssignmentService
             'assignment_name' => $data['assignment_name'],
             'end_date' => $data['end_date'],
         ]);
-        // $assignment->update($data);
 
+        $questions = AssignmentQuestion::where('assignment_id', $assignmentId)
+            ->orderBy('id')
+            ->get();
 
-            $questions = AssignmentQuestion::where( 'assignment_id',  $assignmentId )->orderBy('id')->get();
-            foreach ($data['questions'] as $index => $question) {
+        foreach ($questions as $index => $oldQuestion) {
 
-                if (isset($questions[$index])) {
+            if (isset($data['questions'][$index])) {
 
-                    $questions[$index]->update([
-                        'category' => $question['category'],
-                        'question' => $question['question'],
-                        'option_a' => $question['option_a'] ?? null,
-                        'option_b' => $question['option_b'] ?? null,
-                        'option_c' => $question['option_c'] ?? null,
-                        'option_d' => $question['option_d'] ?? null,
-                    ]);
-                }
+                $oldQuestion->update([
+                    'category' => $data['questions'][$index]['category'],
+                    'question' => $data['questions'][$index]['question'],
+                    'option_a' => $data['questions'][$index]['option_a'] ?? null,
+                    'option_b' => $data['questions'][$index]['option_b'] ?? null,
+                    'option_c' => $data['questions'][$index]['option_c'] ?? null,
+                    'option_d' => $data['questions'][$index]['option_d'] ?? null,
+                ]);
+
+            } else {
+                // Delete removed questions
+                $oldQuestion->delete();
             }
-
+        }
 
         return response()->json([
-                'message' => 'Assignment updated successfully',
-            ], 200);
+            'message' => 'Assignment updated successfully',
+        ], 200);
     }
 
     public function deleteAssignment(int $assignmentId)

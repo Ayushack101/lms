@@ -19,5 +19,4 @@ class RagChunk extends Model
     {
         return $this->belongsTo(RagDocument::class,'rag_document_id');
     }
-
 }

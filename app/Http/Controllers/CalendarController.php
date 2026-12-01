@@ -6,6 +6,7 @@ use App\Http\Requests\Calendar\CreateCalendarRequest;
 use App\Http\Resources\BookResource;
 use App\Http\Resources\CalendarResource;
 use App\Http\Resources\ClassResource;
+use App\Http\Resources\SeriesResources;
 use App\Http\Resources\SubjectResource;
 use App\Services\CalendarService;
 use App\Services\TeacherCourseService;
@@ -17,10 +18,16 @@ class CalendarController extends Controller
     {
     }
 
-     public function subjects(int $teacherId)
+    public function series(int $board_id, int $teacher_id)
     {
-        $subjects = $this->teacherCourseService->getSubjectsByTeacher($teacherId);
-        return SubjectResource::collection($subjects);
+        $series = $this->teacherCourseService->getSeriesByBoard($board_id, $teacher_id);
+        // return $series;
+        return SeriesResources::collection($series);
+    }
+    public function subjects(int $series_id, int $teacherId)
+    {
+        $subjets= $this->teacherCourseService->getSubjectsByTeacher($series_id, $teacherId);
+        return SubjectResource::collection($subjets);
     }
     public function books(int $subjectId, int $teacherId){
         $books = $this->calendarService->getBooksByTeacher($subjectId, $teacherId);

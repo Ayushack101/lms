@@ -35,10 +35,25 @@ return [
         ],
     ],
 
-    'openai' => [
-        'key' => env('OPENAI_API_KEY'),
-        'embedding_model' => env('OPENAI_EMBEDDING_MODEL', 'text-embedding-3-small'),
-        'chat_model' => env('OPENAI_CHAT_MODEL', 'gpt-4.1-mini'),
+    'onecompiler' => [
+        'key' => env('ONECOMPILER_API_KEY'),
+        'url' => env(
+            'ONECOMPILER_API_URL',
+            'https://api.onecompiler.org/v1/run'
+        ),
     ],
 
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+
+        'url' => env(
+            'OPENAI_API_URL',
+            'https://api.openai.com/v1'
+        ),
+
+        'response_model' => env(
+            'OPENAI_RESPONSE_MODEL',
+            'gpt-4.1-mini'
+        ),
+    ],
 ];

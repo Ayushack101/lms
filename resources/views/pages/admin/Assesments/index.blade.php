@@ -55,6 +55,15 @@
                                         @error('board_id') {{ $message }} @enderror
                                     </span>
                                 </div>
+                                    <div class="col-md-3">
+                                    <select name="series_id" id="series_id" class="form-control series-select">
+                                        <option value="">Select Series</option>
+
+                                    </select>
+                                    <span class="text-danger">
+                                        @error('series_id') {{ $message }} @enderror
+                                    </span>
+                                </div>
                                 <div class="col-md-3">
                                     <select name="subject_id" class="form-control subject-select">
                                         <option value="">Select Subject</option>
@@ -140,6 +149,9 @@
                                     <thead>
                                         <tr>
                                             <th>#</th>
+                                            <th>Board</th>
+                                            <th>Series</th>
+                                            <th>Subject</th>
                                             <th>Book</th>
                                             <th>Class</th>
                                             <th>Objective Tests</th>
@@ -149,13 +161,16 @@
                                     <tbody id="teacher">
                                         @foreach ($testTemplates as $bookId => $tests)
                                             @php
-    $book = $tests->first()->book;
-    $class = $tests->first()->class;
-    $objectiveTests = $tests->where('type', 'objective');
-    $subjectiveTests = $tests->where('type', 'subjective');
+                                        $book = $tests->first()->book;
+                                        $class = $tests->first()->class;
+                                        $objectiveTests = $tests->where('type', 'objective');
+                                        $subjectiveTests = $tests->where('type', 'subjective');
                                             @endphp
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $book->subject->board->board_name }}</td>
+                                                <td>{{ $book->subject->series->series_name }}</td>
+                                                <td>{{ $book->subject->subject_name }}</td>
                                                 <td>{{ $book->book_name }}</td>
                                                 <td>{{ $class->class_name }}</td>
 
@@ -275,17 +290,35 @@
     <script>
 
         $(document).ready(function () {
-
-            // Load subjects on board change
+        //   Load series on board change
             $('#board_id').on('change', function () {
                 let boardId = $(this).val();
+
+                $('.series-select').html('<option>Loading...</option>');
+                $('.subject-select').html('<option value="">Select Subject</option>');
+
+                if (!boardId) return;
+
+                $.get('{{ url("admin/get-series") }}/' + boardId, function (series) {
+                    let options = '<option value="">Select Series</option>';
+                    $.each(series, function (_, series) {
+                        options += `<option value="${series.id}">${series.series_name}</option>`;
+                    });
+
+                    $('.series-select').html(options);
+                });
+            });
+
+            // Load subjects on series change
+            $('#series_id').on('change', function () {
+                let series_id = $(this).val();
 
                 $('.subject-select').html('<option>Loading...</option>');
                 $('.book-select').html('<option value="">Select Book</option>');
 
-                if (!boardId) return;
+                if (!series_id) return;
 
-                $.get('{{ url("admin/get-subjects") }}/' + boardId, function (subjects) {
+                $.get('{{ url("admin/get-subjects") }}/' + series_id, function (subjects) {
                     let options = '<option value="">Select Subject</option>';
                     $.each(subjects, function (_, subject) {
                         options += `<option value="${subject.id}">${subject.subject_name}</option>`;

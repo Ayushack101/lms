@@ -52,15 +52,30 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label>Board *</label>
-                                    <select name="board_id" class="form-control">
+                                    <select name="board_id" id="board_id" class="form-control">
                                         <option value="">Select Board</option>
                                         @foreach ($boards as $board)
                                             <option value="{{ $board->id }}" {{ old('board_id') == $board->id ? 'selected' : '' }}>
-                                                {{ $board->board_name }}    
+                                                {{ $board->board_name }}
                                             </option>
                                         @endforeach
                                     </select>
                                     <span class="text-danger">@error('board_id') {{ $message }} @enderror</span>
+                                </div>
+                               <div class="col-md-6 mb-3">
+                                    <label>Series *</label>
+                                    <select name="series_id" id="series_id" class="form-control" @disabled(!old('board_id') || $series->isEmpty())>
+                                        <option value="">Select Series</option>
+                                        @foreach ($series as $seriesItem)
+                                            <option value="{{ $seriesItem->id }}"
+                                                {{ old('series_id') == $seriesItem->id ? 'selected' : '' }}>
+                                                {{ $seriesItem->series_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="text-danger">
+                                        @error('series_id') {{ $message }} @enderror
+                                    </span>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label>Subject Name *</label>
@@ -68,6 +83,8 @@
                                     <span class="text-danger">@error('subject_name') {{ $message }} @enderror</span>
                                 </div>
                             </div>
+
+
                             {{-- Row 2 --}}
                             <div class="row">
                                 <div class="col-md-6 mb-3">
@@ -90,7 +107,5 @@
 @endsection
 
 @push('scripts')
-    <script>
-       
-    </script>
+    @include('pages.admin.subjects.series-dropdown')
 @endpush

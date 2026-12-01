@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AssesmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BookContentFileController;
@@ -8,11 +9,12 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\ClassesController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\SectionController;
+use App\Http\Controllers\SeriesController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
-use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherCourseController;
-use App\Http\Controllers\AssesmentController;
+use App\Models\Series;
 use Illuminate\Support\Facades\Route;
 
 // Admin Login Routes
@@ -44,6 +46,16 @@ Route::prefix('admin')
             Route::delete('boards/{id}', 'destroy')->name('boards.destroy');
         });
 
+        // Series routes
+        Route::controller(SeriesController::class)->group(function () {
+            Route::get('series', 'index')->name('series.index');
+            Route::get('series/create', 'getBoards')->name('series.create');
+            Route::post('series', 'store')->name('series.store');
+            Route::get('series/{id}/edit', 'edit')->name('series.edit');
+            Route::put('series/{id}', 'update')->name('series.update');
+            Route::delete('series/{id}', 'destroy')->name('series.destroy');
+        });
+
         // Subject routes
         Route::controller(SubjectController::class)->group(function () {
             Route::get('subjects', 'index')->name('subjects.index');
@@ -51,6 +63,7 @@ Route::prefix('admin')
             Route::post('subjects', 'store')->name('subjects.store');
             Route::get('subjects/{id}', 'show')->name('subjects.show');
             Route::get('subjects/{id}/edit', 'edit')->name('subjects.edit');
+            Route::get('subjects/series/{board_id}', 'getSeriesByBoard')->name('subjects.series');
             Route::put('subjects/{id}', 'update')->name('subjects.update');
             Route::delete('subjects/{id}', 'destroy')->name('subjects.destroy');
         });
@@ -104,6 +117,8 @@ Route::prefix('admin')
             Route::get('books-content-file', 'allBookContent')->name('books.content.file.all');
             Route::get('books-content-file/id/{id}', 'index')->name('books.content.file.index');
             Route::get('books-content-file/create/{id}', 'create')->name('books.content.file.create');
+            Route::get('books-content-file/subjects/{seriesId}', 'getSubjectsBySeries')->name('books.content.file.subjects');
+            Route::get('books-content-file/books/{subject_id}', 'getBooksBySubject')->name('books.content.file.books');
             Route::get('get-subjects-by-board/{board_id}', 'getSubjectsByBoard')->name('get.subjects.by.board');
             Route::get('get-books-by-subject/{subject_id}', 'getBooksBySubject')->name('get.books.by.subject');
             Route::post('books-content-file', 'store')->name('books.content.file.store');
@@ -118,6 +133,7 @@ Route::prefix('admin')
             Route::get('teachers/{id}/edit', 'edit')->name('teachers.edit');
             Route::put('teachers/{id}', 'update')->name('teachers.update');
             Route::delete('teachers/{id}', 'destroy')->name('teachers.destroy');
+
         });
 
         // Student routes
@@ -129,7 +145,7 @@ Route::prefix('admin')
             Route::delete('students/{id}', 'destroy')->name('students.destroy');
         });
 
-        //Teacher Course routes
+        // Teacher Course routes
         Route::controller(TeacherCourseController::class)->group(function () {
             Route::get('teacher-courses', 'getSubjectId')->name('teacher.courses');
             // Route::get('teacher-courses/{subject_id}', 'index')->name('teacher.courses.index');
@@ -138,12 +154,16 @@ Route::prefix('admin')
         // Assesments routes
         Route::controller(AssesmentController::class)->group(function () {
             Route::get('/test-questions', 'index')->name('assesments.index');
-            Route::post("/upload-test-questions", "upload")->name("upload.test.questions");
+            Route::post('/upload-test-questions', 'upload')->name('upload.test.questions');
             Route::post('/test-template/{id}', 'deleteTest')->name('delete.test.template');
             Route::get('/test/{id}/questions', 'getQuestions')->name('get.test.questions');
         });
 
         // AJAX Routes for Dynamic Dropdowns
+        Route::get('/get-series/{board_id}', [AssesmentController::class, 'getSeries'])->name('get.series.by.board');
         Route::get('/get-subjects/{board_id}', [AssesmentController::class, 'getsubjects'])->name('get.subjects.by.board');
         Route::get('/get-books/{subject_id}', [AssesmentController::class, 'getBooks'])->name('get.books.by.subject');
+
+        Route::get('get-series-by-board/{boardId}', [TeacherController::class, 'getSeriesByBoard'])->name('teachers.series');
+        Route::get('get-subjects-by-series', [TeacherController::class, 'getSubjectsBySeries'])->name('teachers.subjects');
     });

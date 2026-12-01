@@ -8,7 +8,7 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>Edit Subject</h1>
+                        <h1>Edit Teacher</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
@@ -100,15 +100,21 @@
                             </div>
 
                             <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Address(Personal) *</label>
-                                    <textarea name="personal_address" class="form-control" rows="2">{{ old('personal_address', $teacher->personal_address) }}</textarea>
-                                    <span class="text-danger">
-                                        @error('personal_address')
-                                            {{ $message }}
-                                        @enderror
-                                    </span>
-                                </div>
+                               {{-- <div class="col-md-6 mb-3">
+                                    <label class="form-label">Series*</label>
+
+                                    <select name="series_ids[]" class="form-control" multiple>
+                                        @foreach($series as $item)
+                                            <option value="{{ $item->id }}>
+                                                {{ $item->series_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+
+                                    @error('series_ids')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
+                                </div> --}}
 
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Principal's Name *</label>
@@ -134,7 +140,7 @@
                                     </span>
                                 </div>
 
-                                <div class="col-md-6 mb-3">
+                                {{-- <div class="col-md-6 mb-3">
                                     <label class="form-label">DOB *</label>
                                     <input type="date" name="dob" class="form-control"
                                         value="{{ old('dob', $teacher->dob) }}">
@@ -143,7 +149,7 @@
                                             {{ $message }}
                                         @enderror
                                     </span>
-                                </div>
+                                </div> --}}
                             </div>
 
                             <div class="row">
@@ -228,10 +234,33 @@
                                         @enderror
                                     </span>
                                 </div>
+
                             </div>
 
+                            {{-- <!-- Series --> --}}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Series *</label>
+                                    <select name="series_ids[]" id="series_id" class="select2bs4 form-control" multiple>
+                                        @foreach ($series as $s)
+                                            <option value="{{ $s->id }}"
+                                                {{ in_array($s->id, $selectedSeriesIds) ? 'selected' : '' }}>
+                                                {{ $s->series_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+
+                                    <span class="text-danger">
+                                        @error('series_ids')
+                                            {{ $message }}
+                                        @enderror
+                                    </span>
+                                </div>
+                            </div>
+
+
                             @php
-                                $subjectBookRows = old('subject_books', $subjectBooks);
+                                $subjectBookRows = old('subject_books', count($subjectBooks) ? $subjectBooks : [['subject_id' => null, 'book_ids' => []]]);
                             @endphp
 
                             {{-- <!-- Subject Book Wrapper --> --}}
@@ -392,36 +421,91 @@
 
             let index = {{ count($subjectBookRows) }};
 
-            // Board change -> reload subjects
+            let seriesRequest;
+            let subjectsRequest;
+            let subjectOptions = $('.subject-select').first().html() || '<option value="">Select Subject</option>';
+
+            function resetSubjects() {
+                if (subjectsRequest) {
+                    subjectsRequest.abort();
+                }
+                subjectOptions = '<option value="">Select Subject</option>';
+                $('.subject-select').html(subjectOptions).prop('disabled', false);
+                $('.book-select').empty().prop('disabled', true).trigger('change');
+            }
+
             $('#board_id').on('change', function() {
+                if (seriesRequest) {
+                    seriesRequest.abort();
+                }
+                resetSubjects();
                 let boardId = $(this).val();
+                let seriesSelect = $('#series_id');
+                seriesSelect.empty().prop('disabled', true).trigger('change.select2');
 
                 if (!boardId) {
-                    alert("Please select board first");
                     return;
                 }
 
-                $('.subject-select').html('<option value="">Loading...</option>');
-                $('.book-select').html('<option value="">Select Book</option>');
-
-                $.ajax({
-                    url: '{{ url("admin/get-subjects-by-board") }}/' + boardId,
-                    type: 'GET',
-                    success: function(subjects) {
-
-                        let subjectOptions = '<option value="">Select Subject</option>';
-                        let data = subjects?.subjects || subjects;
-                        $.each(data, function(i, subject) {
-                            subjectOptions +=
-                                `<option value="${subject.id}">${subject.subject_name}</option>`;
-                        });
-
-                        $('.subject-select').html(subjectOptions);
-                        $('.book-select').html('');
+                seriesRequest = $.get(
+                    '{{ route("teachers.series", ["boardId" => "__BOARD__"]) }}'.replace('__BOARD__', boardId)
+                ).done(function(series) {
+                    $.each(series, function(i, item) {
+                        seriesSelect.append(new Option(item.series_name, item.id));
+                    });
+                    seriesSelect.prop('disabled', false).trigger('change.select2');
+                }).fail(function(xhr, status) {
+                    if (status !== 'abort') {
+                        seriesSelect.append(new Option('Unable to load series. Select the board again.', ''));
                     }
                 });
             });
 
+            $('#series_id').on('change', function() {
+                if (subjectsRequest) {
+                    subjectsRequest.abort();
+                }
+                let seriesIds = $(this).val() || [];
+                if (!seriesIds.length) {
+                    resetSubjects();
+                    $('#add-more').prop('disabled', false);
+                    return;
+                }
+
+                $('.subject-select').prop('disabled', true);
+                $('#add-more').prop('disabled', true);
+                subjectsRequest = $.get('{{ route("teachers.subjects") }}', {
+                    board_id: $('#board_id').val(),
+                    series_ids: seriesIds
+                }).done(function(subjects) {
+                    let options = $('<select>').append(new Option('Select Subject', ''));
+                    $.each(subjects, function(i, subject) {
+                        options.append(new Option(subject.subject_name, subject.id));
+                    });
+                    subjectOptions = options.html();
+                    $('.subject-select').each(function() {
+                        let subjectSelect = $(this);
+                        let selectedSubjectId = subjectSelect.val();
+                        let stillAvailable = subjects.some(subject => String(subject.id) === selectedSubjectId);
+
+                        subjectSelect.html(subjectOptions)
+                            .val(stillAvailable ? selectedSubjectId : '')
+                            .prop('disabled', false);
+
+                        if (!stillAvailable) {
+                            subjectSelect.closest('.subject-book-row').find('.book-select')
+                                .empty().prop('disabled', true).trigger('change');
+                        }
+                    });
+                }).fail(function(xhr, status) {
+                    if (status !== 'abort') {
+                        $('.subject-select').prop('disabled', false);
+                        alert('Unable to load subjects. Please select the series again. Your existing selections have been kept.');
+                    }
+                }).always(function() {
+                    $('#add-more').prop('disabled', false);
+                });
+            });
             // Subject change -> load books
             $(document).on('change', '.subject-select', function() {
                 let subjectId = $(this).val();
@@ -435,9 +519,10 @@
                     url: '{{ url("admin/get-books-by-subject") }}/' + subjectId,
                     type: 'GET',
                     success: function(books) {
+                        if (bookSelect.closest('.subject-book-row').find('.subject-select').val() !== subjectId) { return; }
                         let options = '';
                         let data = books?.books || books;
-                        console.log(data);
+
                         $.each(data, function(i, book) {
                             options +=
                                 `<option value="${book.id}">${book.book_name}</option>`;
@@ -456,13 +541,6 @@
             // Add new row
             $('#add-more').on('click', function() {
 
-                let subjectOptions = '';
-
-                @foreach ($subjects as $subject)
-                    subjectOptions +=
-                        `<option value="{{ $subject->id }}">{{ $subject->subject_name }}</option>`;
-                @endforeach
-
                 let row =
                     `
                                                                                                                                                             <div class="row subject-book-row mb-3">
@@ -470,7 +548,6 @@
                                                                                                                                                                     <label class="form-label">Subject *</label>
                                                                                                                                                                     <select name="subject_books[${index}][subject_id]"
                                                                                                                                                                             class="form-control subject-select">
-                                                                                                                                                                        <option value="">Select Subject</option>
                                                                                                                                                                         ${subjectOptions}
                                                                                                                                                                     </select>
                                                                                                                                                                 </div>

@@ -20,11 +20,16 @@ class StudentCourseServices
       $boards = Board::where('id', $teacher->board_id)->get();
       return $boards;
    }
+   public function getSeriesByBoardTeacher(int $boardId, int $teacher_id){
+      $teacher = Teacher::findOrFail($teacher_id);
+      $series = $teacher->series()->where('board_id', $boardId)->get();
+      return $series;
+   }
 
-   public function getSubjectByTeacherID(int $teacher_id, int $board_id)
+   public function getSubjectByTeacherID(int $seriesid, int $teacher_id)
    {
       $teacher = Teacher::find($teacher_id);
-      $subjects = $teacher->subjects()->where('board_id', $board_id)->get();
+      $subjects = $teacher->subjects()->where('series_id', $seriesid)->get();
       return $subjects;
    }
 
@@ -42,7 +47,7 @@ class StudentCourseServices
    {
       $teacher = Teacher::findOrFail($teacher_id);
       $book = $teacher->books()->where('books.class_id', $class_id)->where('books.subject_id', $subject_id)->firstOrFail();
-      return $book->contents()->whereIn('allow', ['both', 'student'])->get();
+      return $book->contents()->whereIn('allow', ['both', 'student'])->orderBy('id', 'asc')->get();
    }
 
    public function getContentFilesByTeacherId(int $teacher_id, int $class_id, int $subject_id, int $content_id)

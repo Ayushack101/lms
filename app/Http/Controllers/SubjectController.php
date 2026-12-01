@@ -8,15 +8,12 @@ use App\Http\Resources\SubjectResource;
 use App\Services\BoardService;
 use App\Services\SubjectService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class SubjectController extends Controller
 {
-    public function __construct(private SubjectService $subjectService, private BoardService $boardService)
-    {
-    }
+    public function __construct(private SubjectService $subjectService, private BoardService $boardService) {}
 
     public function index(Request $request): View
     {
@@ -26,12 +23,28 @@ class SubjectController extends Controller
             'subjects' => $subjects,
         ]);
     }
+
     public function create(): View
     {
         $boards = $this->boardService->all();
+
+        $selectedBoard = old('board_id');
+
+        $series = $selectedBoard
+            ? $this->subjectService->getSeriesByBoard((int) $selectedBoard)
+            : collect();
+
         return view('pages.admin.subjects.create', [
             'boards' => $boards,
+            'series' => $series,
         ]);
+    }
+
+    public function getSeriesByBoard(int $board_id)
+    {
+        $series = $this->subjectService->getSeriesByBoard($board_id);
+
+        return response()->json($series);
     }
 
     public function store(StoreSubjectRequest $request): RedirectResponse
@@ -45,10 +58,16 @@ class SubjectController extends Controller
     {
         $boards = $this->boardService->all();
         $subject = $this->subjectService->find($id);
+        $selectedBoard = old('board_id', $subject->board_id);
+
+        $series = $selectedBoard
+            ? $this->subjectService->getSeriesByBoard((int) $selectedBoard)
+            : collect();
 
         return view('pages.admin.subjects.edit', [
             'subject' => $subject,
             'boards' => $boards,
+            'series' => $series,
         ]);
     }
 
@@ -68,11 +87,10 @@ class SubjectController extends Controller
 
     // API Methods
 
-    public function apiIndex($board_id)
+    public function apiIndex(int $seriesId)
     {
-        $subjects = $this->subjectService->getSubjectsByBoard($board_id);
+        $subjects = $this->subjectService->getSubjectsByBoard($seriesId);
 
         return SubjectResource::collection($subjects);
     }
-
 }

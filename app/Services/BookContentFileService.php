@@ -16,7 +16,14 @@ class BookContentFileService
 
     public function paginate(int $content_id, int $perPage = 10, ?string $search = null): LengthAwarePaginator
     {
-        $query = BookContentFile::latest()->with(['content:id,content_name', 'book:id,book_name,subject_id,class_id', 'book.subject:id,subject_name', 'book.class:id,class_name'])->where('content_id', $content_id);
+        $query = BookContentFile::latest()->with([
+            'content:id,content_name',
+            'book:id,book_name,subject_id,class_id',
+            'book.subject:id,subject_name,series_id,board_id',
+            'book.subject.board:id,board_name',
+            'book.subject.series:id,series_name',
+            'book.class:id,class_name',
+        ])->where('content_id', $content_id);
 
         if ($search) {
             $query->where(function ($query) use ($search) {
@@ -35,7 +42,7 @@ class BookContentFileService
 
     public function findWithSubjectAndBoard(int $id): BookContentFile
     {
-        return BookContentFile::with(['book:id,book_name,subject_id', 'book.subject:id,subject_name,board_id'])->findOrFail($id);
+        return BookContentFile::with(['book:id,book_name,subject_id', 'book.subject:id,subject_name,board_id,series_id'])->findOrFail($id);
 
         // Alternative syntax
         BookContentFile::with([
@@ -45,9 +52,9 @@ class BookContentFileService
                         'subject' => function ($query) {
                             $query->select('id', 'subject_name', 'board_id')
                                 ->with('board:id,board_name');
-                        }
+                        },
                     ]);
-            }
+            },
         ]);
     }
 

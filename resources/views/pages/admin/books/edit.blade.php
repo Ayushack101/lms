@@ -53,12 +53,43 @@
 
                             {{-- Row 1 --}}
                             <div class="row">
-                                <div class="col-md-6 mb-3">
+                                 <div class="col-md-6 mb-3">
+                                    <label>Board *</label>
+                                  <select class="form-control" name="board_id" id="board_id">
+                                        <option value="">Select Board</option>
+                                        @foreach ($boards as $board)
+                                            <option value="{{ $board->id }}"
+                                                @selected(old('board_id') == $board->id)>
+                                                {{ $board->board_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="text-danger">@error('board_id') {{ $message }} @enderror</span>
+                                </div>
+                                 <div class="col-md-6 mb-3">
+                                    <label>Select Series *</label>
+                                    <select class="form-control" name="series_id" id="series_id" disabled>
+                                        <option value="">Select Series</option>
+                                        @foreach ($series as $s)
+                                            <option value="{{ $s->id }}"
+                                                data-board-id="{{ $s->board_id }}"
+                                                @selected(old('series_id') == $s->id)>
+                                                {{ $s->series_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="text-danger">@error('series_id') {{ $message }} @enderror</span>
+                                </div>
+                            </div>
+                            <div class="row">
+
+                                  <div class="col-md-6 mb-3">
                                     <label>Select Subject *</label>
-                                    <select class="form-control" name="subject_id">
-                                        <option value="" selected disabled>Select an option</option>
+                                   <select class="form-control" name="subject_id" id="subject_id" disabled>
+                                        <option value="">Select Subject</option>
                                         @foreach ($subjects as $subject)
-                                            <option value="{{ $subject->id }}" {{ old('subject_id', $book->subject_id) == $subject->id ? 'selected' : '' }}>
+                                            <option value="{{ $subject->id }}"
+                                                data-series-id="{{ $subject->series_id }}" @selected(old('subject_id') == $subject->id)>
                                                 {{ $subject->subject_name }}
                                             </option>
                                         @endforeach
@@ -67,8 +98,7 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label>Book Name *</label>
-                                    <input type="text" name="book_name" class="form-control"
-                                        value="{{ old('book_name', $book->book_name) }}">
+                                    <input type="text" name="book_name" class="form-control" value="{{ old('book_name', $book->book_name) }}">
                                     <span class="text-danger">@error('book_name') {{ $message }} @enderror</span>
                                 </div>
                             </div>
@@ -116,6 +146,5 @@
 @endsection
 
 @push('scripts')
-    <script>
-    </script>
+    @include('pages.admin.course-dropdowns', ['selectedBook' => $book])
 @endpush

@@ -7,14 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class Teacher extends Model
 {
     protected $table = 'teachers';
+
     protected $fillable = [
         'teacher_name',
         'teacher_mobile',
         'school_name',
         'school_address',
-        'personal_address',
+        // 'personal_address',
         'principal_name',
-        'dob',
+        // 'dob',
         'session_start',
         'representative_name',
         'representative_contact',
@@ -32,7 +33,7 @@ class Teacher extends Model
 
     public function board()
     {
-        return $this->belongsTo(Board::class,'board_id' );
+        return $this->belongsTo(Board::class, 'board_id');
     }
 
     public function subjects()
@@ -53,5 +54,10 @@ class Teacher extends Model
     public function students()
     {
         return $this->hasMany(Student::class);
+    }
+
+    public function series()
+    {
+        return $this->belongsToMany(Series::class, 'series_teacher');
     }
 }

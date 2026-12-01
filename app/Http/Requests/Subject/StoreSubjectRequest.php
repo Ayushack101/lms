@@ -26,6 +26,7 @@ class StoreSubjectRequest extends FormRequest
             'subject_name' => 'required|string|max:255|unique:subjects,subject_name',
             'subject_code' => 'required|string|max:10|unique:subjects,subject_code',
             'board_id' => 'required|exists:boards,id',
+            'series_id' => 'required|exists:series,id',
         ];
     }
 }

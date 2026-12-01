@@ -5,20 +5,19 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Book\StoreBookRequest;
 use App\Http\Requests\Book\UpdateBookRequest;
 use App\Http\Resources\BookResource;
+use App\Services\BoardService;
 use App\Services\BookService;
 use App\Services\ClassesService;
 use App\Services\ContentService;
+use App\Services\SeriesService;
 use App\Services\SubjectService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    public function __construct(private BookService $bookService, private SubjectService $subjectService, private ClassesService $classService, private ContentService $contentService)
-    {
-    }
+    public function __construct(private BookService $bookService, private SubjectService $subjectService, private ClassesService $classService, private ContentService $contentService, private SeriesService $seriesService, private BoardService $boardService) {}
 
     public function index(Request $request): View
     {
@@ -34,11 +33,15 @@ class BookController extends Controller
         $subjects = $this->subjectService->all();
         $classes = $this->classService->all();
         $contents = $this->contentService->all();
+        $series = $this->seriesService->getAllSeries();
+        $boards = $this->boardService->all();
 
         return view('pages.admin.books.create', [
             'subjects' => $subjects,
             'classes' => $classes,
             'contents' => $contents,
+            'series' => $series,
+            'boards' => $boards,
         ]);
     }
 
@@ -55,12 +58,17 @@ class BookController extends Controller
         $classes = $this->classService->all();
         $contents = $this->contentService->all();
         $book = $this->bookService->findWithContents($id);
+        $series = $this->seriesService->getAllSeries();
+        $boards = $this->boardService->all();
 
         return view('pages.admin.books.edit', [
             'subjects' => $subjects,
             'classes' => $classes,
             'contents' => $contents,
             'book' => $book,
+            'series' => $series,
+            'boards' => $boards,
+
         ]);
     }
 

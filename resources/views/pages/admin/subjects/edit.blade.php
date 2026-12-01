@@ -58,12 +58,28 @@
                                     <select id="board_id" name="board_id" class="form-control">
                                         <option value="">Select Board</option>
                                         @foreach ($boards as $board)
-                                            <option value="{{ $board->id }}" books>
+                                            <option value="{{ $board->id }}"
+                                                @selected(old('board_id', $subject->board_id) == $board->id)>
                                                 {{ $board->board_name }}
                                             </option>
                                         @endforeach
                                     </select>
                                     <span class="text-danger">@error('board_id') {{ $message }} @enderror</span>
+                                </div>
+                                 <div class="col-md-6 mb-3">
+                                    <label>Series *</label>
+                                    <select name="series_id" id="series_id" class="form-control" @disabled(!old('board_id', $subject->board_id) || $series->isEmpty())>
+                                        <option value="">Select Series</option>
+                                        @foreach ($series as $seriesItem)
+                                            <option value="{{ $seriesItem->id }}"
+                                                @selected(old('series_id', $subject->series_id) == $seriesItem->id)>
+                                                {{ $seriesItem->series_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="text-danger">
+                                        @error('series_id') {{ $message }} @enderror
+                                    </span>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label>Subject Name *</label>
@@ -96,6 +112,5 @@
 @endsection
 
 @push('scripts')
-    <script>
-    </script>
+    @include('pages.admin.subjects.series-dropdown')
 @endpush

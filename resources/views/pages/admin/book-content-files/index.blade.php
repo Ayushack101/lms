@@ -69,6 +69,8 @@
                                     <thead>
                                         <tr>
                                             <th>#</th>
+                                            <th>Board</th>
+                                            <th>Series</th>
                                             <th>Subject </th>
                                             <th>Class</th>
                                             <th>Book </th>
@@ -83,6 +85,8 @@
                                         @foreach ($bookContentFiles as $file)
                                             <tr>
                                                 <td>{{ $loop->iteration}}</td>
+                                                <td>{{ $file->book->subject->board->board_name ?? '-' }}</td>
+                                                <td>{{ $file->book->subject->series->series_name ?? '-' }}</td>
                                                 <td>{{ $file->book->subject->subject_name ?? '-' }}</td>
                                                 <td>{{ $file->book->class->class_name ?? '-' }}</td>
                                                 <td>{{ $file->book->book_name ?? '-' }}</td>
@@ -107,7 +111,7 @@
                                                     <a href="{{ asset('storage/' . $file->file_path) }}" target="_blank">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                @else 
+                                                @else
                                                     <a href="{{ asset('storage/' . $file->file_path) }}" target="_blank">
                                                         <i class="fas fa-eye"></i>
                                                     </a>

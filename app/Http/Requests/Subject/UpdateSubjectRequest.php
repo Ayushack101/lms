@@ -23,9 +23,10 @@ class UpdateSubjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'subject_name' => 'required|string|max:255|unique:subjects,subject_name,' . $this->route('id'),
-            'subject_code' => 'required|string|max:10|unique:subjects,subject_code,' . $this->route('id'),
+            'subject_name' => 'required|string|max:255|unique:subjects,subject_name,'.$this->route('id'),
+            'subject_code' => 'required|string|max:10|unique:subjects,subject_code,'.$this->route('id'),
             'board_id' => 'required|exists:boards,id',
+            'series_id' => 'required|exists:series,id',
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Series;
 use App\Models\Subject;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,7 +17,7 @@ class SubjectService
     public function paginate(int $perPage = 10, ?string $search = null): LengthAwarePaginator
     {
         $query = Subject::latest()->with('board');
-    
+
         if ($search) {
             // Group the conditions for subject_name and subject_code using a closure
             $query->where(function ($query) use ($search) {
@@ -27,9 +28,19 @@ class SubjectService
         return $query->paginate($perPage)->withQueryString();
     }
 
-    public function getSubjectsByBoard(int $board_id): Collection
+    public function getSeriesByBoard(int $board_id): Collection
     {
-        return Subject::where('board_id', $board_id)->get();
+        return Series::where('board_id', $board_id)->get();
+    }
+
+    public function getSubjectsByBoard(int $seriesId): Collection
+    {
+        return Subject::where('series_id', $seriesId)->get();
+    }
+
+    public function getSubjectsBySeries(int $seriesId): Collection
+    {
+        return Subject::where('series_id', $seriesId)->get();
     }
 
     public function find(int $id): Subject
