@@ -81,6 +81,14 @@
                                         @error('book_id') {{ $message }} @enderror
                                     </span>
                                 </div>
+                                <div class="col-md-3">
+                                    <select name="chapter_id" class="form-control chapter-select">
+                                        <option value="">Select Chapter</option>
+                                    </select>
+                                    <span class="text-danger">
+                                        @error('chapter_id') {{ $message }} @enderror
+                                    </span>
+                                </div>
                                 <div class="col-md-3 mb-3">
                                     <select name="type" class="form-control">
                                         <option value="">Select Test Type</option>
@@ -342,6 +350,29 @@
                         options += `<option value="${book.id}">${book.book_name}</option>`;
                     });
                     $('.book-select').html(options);
+                });
+            });
+
+            // load Chapter when book changes
+          // Load Chapter when book changes
+            $(document).on('change', '.book-select', function () {
+                let bookId = $(this).val();
+
+                $('.chapter-select').html('<option value="">Loading...</option>');
+
+                if (!bookId) {
+                    $('.chapter-select').html('<option value="">Select Chapter</option>');
+                    return;
+                }
+
+                $.get('{{ url("admin/get-chapters") }}/' + bookId, function (chapters) {
+                    let options = '<option value="">Select Chapter</option>';
+
+                    $.each(chapters, function (_, chapter) {
+                        options += `<option value="${chapter.id}">${chapter.chapter_name}</option>`;
+                    });
+
+                    $('.chapter-select').html(options);
                 });
             });
 

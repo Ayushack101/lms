@@ -27,4 +27,5 @@ class StudentAssessmentAttempt extends Model
     {
         return $this->belongsTo(TeacherAssessment::class);
     }
+    
 }

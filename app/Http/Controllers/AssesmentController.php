@@ -46,6 +46,11 @@ class AssesmentController extends Controller
         $books = $this->bookService->getBooksBySubject($subject_id);
         return response()->json($books);
     }
+    public function getchapter(int $book_id)
+    {
+        $chapters = $this->assesmentService->getchapter($book_id);
+        return response()->json($chapters);
+    }
 
     public function upload(UploadTestQuestionsRequest $request){
         return  $this->assesmentService->upload($request);

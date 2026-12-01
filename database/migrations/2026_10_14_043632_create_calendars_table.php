@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('book_id')->constrained('books')->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreignId('section_id')->constrained('sections')->cascadeOnUpdate()->cascadeOnDelete();
+
             $table->enum('type', ['assignment', 'assessment', 'coding lab']);
             $table->date('date');
             $table->time('start_time');

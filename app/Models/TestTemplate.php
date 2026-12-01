@@ -9,7 +9,7 @@ class TestTemplate extends Model
     //
 
     protected $table = 'test_templates';
-    
+
     protected $fillable = [
         'test_name',
         'type',
@@ -17,6 +17,8 @@ class TestTemplate extends Model
         'status',
         'book_id',
         'class_id',
+        'chapter_id',
+        'subject_id'
     ];
 
     public function questions()
@@ -33,5 +35,9 @@ class TestTemplate extends Model
     {
         return $this->belongsTo(Classes::class);
     }
-    
+    public function chapter()
+    {
+        return $this->belongsTo(Chapter::class);
+    }
+
 }

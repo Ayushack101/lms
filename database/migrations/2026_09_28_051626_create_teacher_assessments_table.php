@@ -15,12 +15,13 @@ return new class extends Migration
            $table->id();
             $table->date('start_date');
             $table->date('end_date');
-            $table->enum('status', ['active', 'pending'])->default('active');
+            $table->enum('status', ['active', 'pending'])->default('pending');
             $table->foreignId('teacher_id')->constrained('teachers')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('test_template_id')->constrained('test_templates')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('class_id')->constrained('classes')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('section_id')->constrained('sections')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('book_id')->constrained('books')->cascadeOnUpdate()->cascadeOnDelete();
+            $table->foreignId('chapter_id')->constrained('chapters')->cascadeOnUpdate()->cascadeOnDelete();
             $table->timestamps();
         });
     }

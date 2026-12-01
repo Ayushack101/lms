@@ -23,11 +23,13 @@ class UploadTestQuestionsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'subject_id' => 'required|exists:subjects,id',
             'book_id' => 'required|exists:books,id',
             'test_name' => 'required|string|max:255',
             'type' => 'required|in:objective,subjective',
             'description' => 'required|string',
             'questions_sheet' => 'required|file|mimes:xlsx,xls',
+            'chapter_id' => 'required|exists:chapters,id'
         ];
     }
 }

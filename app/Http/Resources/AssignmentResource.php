@@ -22,11 +22,14 @@ class AssignmentResource extends JsonResource
             'section_id' => $this->section_id,
             'assignment_name' => $this->assignment_name,
             'end_date' => $this->end_date,
+            'status' => $this->status,
+            'chapter_id' => $this->chapter_id,
 
             'teacher' => $this->whenLoaded('teacher'),
             'book' => $this->whenLoaded('book'),
             'class' => $this->whenLoaded('class'),
             'section' => $this->whenLoaded('section'),
+            'chapter' => $this->whenLoaded('chapter'),
             'studentattempts' => $this->whenLoaded('studentattempts'),
             'questions' => $this->whenLoaded('assignmentQuestions'),
         ];

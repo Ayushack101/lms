@@ -7,6 +7,7 @@ use App\Http\Requests\TeacherCoding\TeacherCodingUpdateRequest;
 use App\Http\Resources\BookResource;
 use App\Http\Resources\ClassResource;
 use App\Http\Resources\CodingResource;
+use App\Http\Resources\SeriesResources;
 use App\Http\Resources\SubjectResource;
 use App\Services\TeacherCodingService;
 use App\Services\TeacherCourseService;
@@ -20,11 +21,18 @@ class TeacherCodingController extends Controller
     {
     }
 
-    public function subjects(int $teacherId)
+    public function series(int $board_id, int $teacher_id)
     {
-        $subjects = $this->teacherCourseService->getSubjectsByTeacher($teacherId);
+        $series = $this->teacherCourseService->getSeriesByBoard($board_id, $teacher_id);
+        return SeriesResources::collection($series);
+    }
+
+    public function subjects(int $series_id, int $teacherId)
+    {
+        $subjects = $this->teacherCourseService->getSubjectsByTeacher( $series_id, $teacherId);
         return SubjectResource::collection($subjects);
     }
+
 
     public function books(int $subjectId, int $teacherId)
     {

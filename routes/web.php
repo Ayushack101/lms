@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BookContentFileController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\ClassesController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\SectionController;
@@ -66,6 +67,16 @@ Route::prefix('admin')
             Route::get('subjects/series/{board_id}', 'getSeriesByBoard')->name('subjects.series');
             Route::put('subjects/{id}', 'update')->name('subjects.update');
             Route::delete('subjects/{id}', 'destroy')->name('subjects.destroy');
+        });
+
+        // Chapters
+        Route::controller(ChapterController::class)->group(function () {
+            Route::get('chapters', 'index')->name('chapters.index');
+            Route::get('chapters/create', 'CreatePage')->name('chapters.create');
+            Route::post('chapters', 'createChapter')->name('chapters.store');
+            Route::get('chapters/{id}/edit', 'editChapter')->name('chapters.edit');
+            Route::put('chapters/{id}', 'update')->name('chapters.update');
+            Route::delete('chapters/{id}', 'destroy')->name('chapters.destroy');
         });
 
         // Classes routes
@@ -163,6 +174,7 @@ Route::prefix('admin')
         Route::get('/get-series/{board_id}', [AssesmentController::class, 'getSeries'])->name('get.series.by.board');
         Route::get('/get-subjects/{board_id}', [AssesmentController::class, 'getsubjects'])->name('get.subjects.by.board');
         Route::get('/get-books/{subject_id}', [AssesmentController::class, 'getBooks'])->name('get.books.by.subject');
+        Route::get('/get-chapters/{book_id}', [AssesmentController::class, 'getchapter'])->name('get.chapter.by.book');
 
         Route::get('get-series-by-board/{boardId}', [TeacherController::class, 'getSeriesByBoard'])->name('teachers.series');
         Route::get('get-subjects-by-series', [TeacherController::class, 'getSubjectsBySeries'])->name('teachers.subjects');

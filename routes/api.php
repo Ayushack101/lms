@@ -75,8 +75,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('teacher/assigned-tests/series/{board_id}/{teacher_id}', 'series');
         Route::get('teacher/assigned-tests/subjects/{series_id}/{teacher_id}', 'subjects');
         Route::get('teacher/assigned-tests/books/{subject_id}/{teacher_id}', 'books');
+        Route::get('teacher/assigned-tests/chapters/{book_id}', 'chapters');
         Route::get('teacher/assigned-tests/books/{book_id}', 'class');
-        Route::get('teacher/assigned-tests/tests/{book_id}', 'tests');
+        Route::get('teacher/assigned-tests/tests/{chapter_id}', 'tests');
         // assign assessment routes
         Route::post('teacher/assigned-tests/create', 'AssignAssessment');
         Route::get('teacher/assigned-tests/all-assigned/{teacher_id}', 'getAssignedAssessments');
@@ -105,6 +106,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('teacher/assignments/series/{board_id}/{teacher_id}', 'series');
         Route::get('teacher/assignments/subjects/{seried_id}/{teacher_id}', 'subjects');
         Route::get('teacher/assignments/books/{teacher_id}/{subject_id}', 'books');
+        Route::get('teacher/assignments/chapters/{book_id}', 'chapters');
         Route::get('teacher/assignments/classes/{book_id}', 'class');
 
         Route::get('teacher/assignments/all-assigned/{teacher_id}', 'getAssignedAssessments');
@@ -152,7 +154,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Teacher Coding lab
     Route::controller(TeacherCodingController::class)->group(function () {
-        Route::get('teacher/coding/subjects/{teacher_id}', 'subjects');
+        Route::get('teacher/coding/series/{board_id}/{teacher_id}', 'series');
+        Route::get('teacher/coding/subjects/{seriesid}/{teacher_id}', 'subjects');
         Route::get('teacher/coding/books/{subject_id}/{teacher_id}', 'books');
         Route::get('teacher/coding/classes/{book_id}', 'class');
 

@@ -8,6 +8,7 @@ use App\Models\Teacher;
 use App\Models\TestTemplate;
 use App\Models\TestAssessment;
 use App\Models\AssignmentQuestion;
+use App\Models\Chapter;
 use App\Models\TeacherAssignment;
 use App\Models\StudentAssignmentAttempt;
 use App\Models\StudentAssignmentAnswer;
@@ -23,13 +24,17 @@ class TeacherAssignmentService
         $books = $teacher->books()->where('subject_id', $subjectId)->orderBy('id', 'asc')->get()->load('class');
         return $books;
     }
+     public function getChapterByBook(int $bookId){
+        $chapter = Chapter::where('book_id', $bookId)->get();
+        return $chapter;
+    }
 
     public function getClassByBookId(int $bookId){
         $class = Book::where('id', $bookId)->first()->class()->get();
         return $class;
     }
     public function getAssignment(int $teacherId){
-        $assignment = TeacherAssignment::where('teacher_id', $teacherId)->with('assignmentQuestions', 'book', 'class', 'section')->get();
+        $assignment = TeacherAssignment::where('teacher_id', $teacherId)->with('assignmentQuestions', 'book', 'class', 'section', 'chapter')->get();
         return $assignment;
     }
     public function getAssignedQuestion(int $assignmentId)
@@ -49,6 +54,8 @@ class TeacherAssignmentService
                 'section_id' => $data['section_id'],
                 'assignment_name' => $data['assignment_name'],
                 'end_date' => $data['end_date'],
+                'status' => $data['status'],
+                'chapter_id' => $data['chapter_id'],
             ]);
 
             foreach ($data['questions'] as $question) {
@@ -92,6 +99,8 @@ class TeacherAssignmentService
             'section_id' => $data['section_id'],
             'assignment_name' => $data['assignment_name'],
             'end_date' => $data['end_date'],
+            'status' => $data['status'],
+            'chapter_id' => $data['chapter_id'],
         ]);
 
         $questions = AssignmentQuestion::where('assignment_id', $assignmentId)
