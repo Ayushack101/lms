@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Book;
+use App\Models\Chapter;
 use App\Models\Classes;
 use App\Models\Teacher;
 use App\Models\TestTemplate;
@@ -24,11 +25,15 @@ class TeacherAssessmentService
         $class = book::where('id', $bookId)->first()->class()->pluck('class')->toArray();
         return $class;
     }
+    public function getChapterByBook(int $bookId){
+        $chapter = Chapter::where('book_id', $bookId)->get();
+        return $chapter;
+    }
 
-    public function getTestsByBook(int $book_id)
+    public function getTestsByBook(int $chapter_id)
     {
-        $book_id = Book::where('id', $book_id)->first();
-        $tests = TestTemplate::where('book_id', $book_id->id)->with('questions')->get();
+        $chapter_id = Chapter::where('id', $chapter_id)->first();
+        $tests = TestTemplate::where('chapter_id', $chapter_id->id)->with('questions')->get();
         return $tests;
     }
 
@@ -51,7 +56,7 @@ class TeacherAssessmentService
 
     public function getAssessmentByTeacher(int $teacher_id)
     {
-        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate.questions', 'class', 'book', 'section')->get();
+        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate.questions', 'class', 'book', 'section', 'chapter')->get();
         return $assessments;
     }
 
@@ -70,7 +75,7 @@ class TeacherAssessmentService
     {
         $assessment = TeacherAssessment::where('teacher_id', $teacherId)->where('book_id', $bookId)->where('section_id', $sectionId)
             ->with([
-                'testTemplate.book',
+                'testTemplate.book', 'chapter',
                 'studentAssessmentAttempts' => function ($query) {
                     $query->where('is_submitted', 'submitted')
                         ->with('answers.question', 'student');

@@ -30,6 +30,8 @@ class UpdateAssignmentRequest extends FormRequest
             'section_id' => 'required|exists:sections,id',
             'assignment_name' => 'required|string|max:255',
             'end_date' => 'required|date',
+            'status' => 'nullable|in:active,pending',
+            'chapter_id' => 'required|exists:chapters,id',
 
             // Questions
             'questions' => 'required|array',

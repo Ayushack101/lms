@@ -36,4 +36,8 @@ class Book extends Model
     {
         return $this->belongsToMany(Teacher::class, 'teacher_books');
     }
+
+    public function chapters(){
+        return $this->hasMany(Chapter::class);
+    }
 }

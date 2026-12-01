@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\DB;
 class StudentAssessmentService
 {
 
-    public function getStudentAssessment($TeacherId, $class_id, $sectionId)
+    public function getStudentAssessment(int $TeacherId, int $class_id, int $sectionId)
     {
-         $getStudentAssessment = TeacherAssessment::where('teacher_id', $TeacherId)->where('class_id', $class_id)->where('section_id', $sectionId)->where('status', 'active')->with('studentAssessmentAttempts', 'testTemplate' , 'book')->get();
+         $getStudentAssessment = TeacherAssessment::where('teacher_id', $TeacherId)->where('class_id', $class_id)->where('section_id', $sectionId)->where('status', 'active')->with('studentAssessmentAttempts', 'testTemplate.chapter' , 'book')->get();
 
         return $getStudentAssessment;
     }
 
-    public function getquestionsByAssessmentId($assessmentId)
+    public function getquestionsByAssessmentId(int $assessmentId)
     {
         $assessment = TeacherAssessment::where('id', $assessmentId)->first();
         $template = TestTemplate::where('id', $assessment->test_template_id)->first();
@@ -28,7 +28,7 @@ class StudentAssessmentService
     //    $templateId =  $assessment->test_template_id;
     //    return TestTemplate::find($templateId)->questions()->get();
     }
-   public function attemptAssessment($assessmentId, $studentId, $answers)
+   public function attemptAssessment(int $assessmentId, int $studentId, array $answers)
     {
         $assessment = TeacherAssessment::where('id', $assessmentId)->first();
         $template = TestTemplate::where( 'id',   $assessment->test_template_id )->first();

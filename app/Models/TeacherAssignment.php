@@ -14,7 +14,9 @@ class TeacherAssignment extends Model
                 'book_id',
                 'class_id',
                 'section_id',
-                'end_date'
+                'end_date',
+                'status',
+                'chapter_id',
                 ];
 
     public function book()
@@ -35,6 +37,9 @@ class TeacherAssignment extends Model
     public function section()
     {
         return $this->belongsTo(Section::class);
+    }
+    public function chapter(){
+        return $this->belongsTo(Chapter::class);
     }
       public function assignmentQuestions()
     {

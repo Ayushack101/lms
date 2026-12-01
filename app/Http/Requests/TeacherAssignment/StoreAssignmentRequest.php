@@ -29,9 +29,10 @@ class StoreAssignmentRequest extends FormRequest
             'section_id' => 'required|exists:sections,id',
             'assignment_name' => 'required|string|max:255',
             'end_date' => 'required|date',
-
+            'status' => 'nullable|in:active,pending',
             // Questions
             'questions' => 'required|array',
+            'chapter_id' => 'required|exists:chapters,id',
         ];
     }
 }

@@ -29,15 +29,19 @@ class TeacherAssessmentController extends Controller
     {
         return $this->teacherAssessmentService->getBooksByTeacher($subjectId, $teacherId);
     }
+    public function chapters(int $bookId)
+    {
+        return $this->teacherAssessmentService->getChapterByBook($bookId);
+    }
 
     public function class(int $bookId)
     {
         return $this->teacherAssessmentService->getClassByBookId($bookId);
     }
 
-    public function tests(int $bookId)
+    public function tests(int $chapter_id)
     {
-        return $this->teacherAssessmentService->getTestsByBook($bookId);
+        return $this->teacherAssessmentService->getTestsByBook($chapter_id);
     }
 
     public function AssignAssessment(storeRequest $request)

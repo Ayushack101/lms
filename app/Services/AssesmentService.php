@@ -8,6 +8,7 @@ use App\Models\Subject;
 use App\Models\Book;
 use App\Models\TestTemplate;
 use App\Imports\TestQuestionsImport;
+use App\Models\Chapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -34,6 +35,10 @@ class AssesmentService
     {
         return Book::where('subject_id', $subject_id)->get()->load('subject', 'class', 'contents');
     }
+    public function getchapter(int $book_id)
+    {
+        return Chapter::where('book_id', $book_id)->get();
+    }
 
      public function upload($request)
     {
@@ -45,8 +50,10 @@ class AssesmentService
             $class_id = $book->class_id;
 
             $testTemplate = TestTemplate::create([
-                'class_id' => $class_id,
+                'subject_id' => $request->subject_id,
                 'book_id' => $request->book_id,
+                'chapter_id' => $request->chapter_id,
+                'class_id' => $class_id,
                 'test_name' => $request->test_name,
                 'type' => $request->type,
                 'description' => $request->description,
