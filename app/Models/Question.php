@@ -22,4 +22,8 @@ class Question extends Model
     {
         return $this->belongsTo(TestTemplate::class);
     }
+    public function teacherAssessmentQuestions()
+    {
+        return $this->hasMany(TeacherAssessmentQuestion::class, 'question_id');
+    }
 }

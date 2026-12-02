@@ -47,6 +47,10 @@ class TeacherAssessment extends Model
     {
         return $this->hasMany(StudentAssessmentAttempt::class, 'assessment_id');
     }
+    public function assessmentQuestions()
+    {
+        return $this->hasMany(TeacherAssessmentQuestion::class, 'teacher_assessment_id', );
+    }
 
 }
 

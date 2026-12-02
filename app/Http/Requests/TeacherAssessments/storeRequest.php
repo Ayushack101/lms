@@ -32,6 +32,7 @@ class storeRequest extends FormRequest
         'end_date' => 'required|date|after_or_equal:start_date',
         'status' => 'nullable|in:active,pending',
         'chapter_id' => 'required|exists:chapters,id',
+        'question_ids' => 'required|array',
         ];
     }
 }
