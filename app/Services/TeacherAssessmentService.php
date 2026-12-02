@@ -10,6 +10,8 @@ use App\Models\TestTemplate;
 use App\Models\TeacherAssessment;
 use App\Models\StudentAssessmentAttempt;
 use App\Models\StudentAssessmentAnswer;
+use App\Models\teacherAssessmentQuestion;
+use Illuminate\Support\Facades\DB;
 
 class TeacherAssessmentService
 {
@@ -37,34 +39,111 @@ class TeacherAssessmentService
         return $tests;
     }
 
-    //  Crud operations for teacher assessment
-    public function teacherAssignAssessment(array $data)
-    {
+
+
+
+public function teacherAssignAssessment(array $data)
+{
+    DB::beginTransaction();
+
+    try {
         $assessment = TeacherAssessment::where([
             'test_template_id' => $data['test_template_id'],
             'section_id' => $data['section_id'],
         ])->first();
 
         if ($assessment) {
+            DB::rollBack();
             return response()->json([
                 'message' => 'This test is already assigned to this section.'
             ], 422);
         }
 
-        return TeacherAssessment::create($data);
+        // 1. Create teacher assessment
+        $teacherAssessment = TeacherAssessment::create([
+            'teacher_id' => $data['teacher_id'],
+            'test_template_id' => $data['test_template_id'],
+            'class_id' => $data['class_id'],
+            'section_id' => $data['section_id'],
+            'book_id' => $data['book_id'],
+            'chapter_id' => $data['chapter_id'],
+            'start_date' => $data['start_date'],
+            'end_date' => $data['end_date'],
+            'status' => $data['status'],
+        ]);
+
+        // 2. Insert selected questions
+        foreach ($data['question_ids'] as $questionId) {
+
+            teacherAssessmentQuestion::create([
+                'teacher_assessment_id' => $teacherAssessment->id,
+                'question_id' => $questionId,
+            ]);
+        }
+
+        DB::commit();
+
+        return $teacherAssessment;
+
+    } catch (\Exception $e) {
+
+        DB::rollBack();
+
+        throw $e;
     }
+}
 
     public function getAssessmentByTeacher(int $teacher_id)
     {
-        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate.questions', 'class', 'book', 'section', 'chapter')->get();
+        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate', 'class', 'book', 'section', 'chapter', 'assessmentQuestions.question')->get();
         return $assessments;
     }
 
-     public function editAssessment(int $id, array $data)
-     {
-         $assessment = TeacherAssessment::where('id', $id)->update($data);
-         return $assessment;
-     }
+
+
+    public function editAssessment(int $id, array $data)
+    {
+        DB::beginTransaction();
+
+        try {
+
+            $assessment = TeacherAssessment::findOrFail($id);
+
+            // Update assessment details
+            $assessment->update([
+                'teacher_id' => $data['teacher_id'] ?? $assessment->teacher_id,
+                'test_template_id' => $data['test_template_id'] ?? $assessment->test_template_id,
+                'class_id' => $data['class_id'] ?? $assessment->class_id,
+                'section_id' => $data['section_id'] ?? $assessment->section_id,
+                'book_id' => $data['book_id'] ?? $assessment->book_id,
+                'chapter_id' => $data['chapter_id'] ?? $assessment->chapter_id,
+                'start_date' => $data['start_date'] ?? $assessment->start_date,
+                'end_date' => $data['end_date'] ?? $assessment->end_date,
+                'status' => $data['status'] ?? $assessment->status,
+            ]);
+
+            // Update selected questions if provided
+            if (isset($data['question_ids'])) {
+                $assessment->assessmentQuestions()->delete();
+
+                foreach ($data['question_ids'] as $questionId) {
+                    $assessment->assessmentQuestions()->create([
+                        'question_id' => $questionId,
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            return $assessment->load('assessmentQuestions.question');
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            throw $e;
+        }
+    }
      public function deleteAssessment(int $id)
      {
          $assessment = TeacherAssessment::where('id', $id)->delete();

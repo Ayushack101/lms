@@ -88,47 +88,77 @@ class TeacherAssignmentService
         }
     }
 
-    public function editAssignment(int $assignmentId, array $data)
-    {
-        $assignment = TeacherAssignment::findOrFail($assignmentId);
 
-        $assignment->update([
-            'teacher_id' => $data['teacher_id'],
-            'book_id' => $data['book_id'],
-            'class_id' => $data['class_id'],
-            'section_id' => $data['section_id'],
-            'assignment_name' => $data['assignment_name'],
-            'end_date' => $data['end_date'],
-            'status' => $data['status'],
-            'chapter_id' => $data['chapter_id'],
-        ]);
 
-        $questions = AssignmentQuestion::where('assignment_id', $assignmentId)
-            ->orderBy('id')
-            ->get();
+    public function editAssignment(int $assignmentId, array $data)  {
+        DB::beginTransaction();
+        try {
+            $assignment = TeacherAssignment::findOrFail($assignmentId);
+            // Update assignment details
+            $assignment->update([
+                'teacher_id' => $data['teacher_id'],
+                'book_id' => $data['book_id'],
+                'class_id' => $data['class_id'],
+                'section_id' => $data['section_id'],
+                'assignment_name' => $data['assignment_name'],
+                'end_date' => $data['end_date'],
+                'status' => $data['status'],
+                'chapter_id' => $data['chapter_id'],
+            ]);
+            $questions = AssignmentQuestion::where('assignment_id', $assignmentId)
+                ->orderBy('id')
+                ->get();
 
-        foreach ($questions as $index => $oldQuestion) {
+            // Update existing and add new questions
+            foreach ($data['questions'] as $index => $questionData) {
+                if (isset($questions[$index])) {
+                    // Update existing question
+                    $questions[$index]->update([
+                        'category' => $questionData['category'],
+                        'question' => $questionData['question'],
+                        'option_a' => $questionData['option_a'] ?? null,
+                        'option_b' => $questionData['option_b'] ?? null,
+                        'option_c' => $questionData['option_c'] ?? null,
+                        'option_d' => $questionData['option_d'] ?? null,
+                    ]);
 
-            if (isset($data['questions'][$index])) {
-
-                $oldQuestion->update([
-                    'category' => $data['questions'][$index]['category'],
-                    'question' => $data['questions'][$index]['question'],
-                    'option_a' => $data['questions'][$index]['option_a'] ?? null,
-                    'option_b' => $data['questions'][$index]['option_b'] ?? null,
-                    'option_c' => $data['questions'][$index]['option_c'] ?? null,
-                    'option_d' => $data['questions'][$index]['option_d'] ?? null,
-                ]);
-
-            } else {
-                // Delete removed questions
-                $oldQuestion->delete();
+                } else {
+                    // Add new question
+                    AssignmentQuestion::create([
+                        'assignment_id' => $assignmentId,
+                    'category' => $questionData['category'],
+                    'question' => $questionData['question'],
+                    'option_a' => $questionData['option_a'] ?? null,
+                    'option_b' => $questionData['option_b'] ?? null,
+                    'option_c' => $questionData['option_c'] ?? null,
+                    'option_d' => $questionData['option_d'] ?? null,
+                    ]);
+                }
             }
-        }
 
-        return response()->json([
-            'message' => 'Assignment updated successfully',
-        ], 200);
+                // Delete removed questions
+                if (isset($data['questions'])) {
+                    $keepCount = count($data['questions']);
+
+                    foreach ($questions as $index => $oldQuestion) {
+                        if ($index >= $keepCount) {
+                            $oldQuestion->delete();
+                        }
+                    }
+                }
+
+                DB::commit();
+
+                return response()->json([
+                    'message' => 'Assignment updated successfully',
+                ], 200);
+
+            } catch (\Throwable $e) {
+
+                DB::rollBack();
+
+                throw $e;
+            }
     }
 
     public function deleteAssignment(int $assignmentId)
