@@ -14,6 +14,7 @@ use App\Http\Controllers\StudentCodingController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentCourseController;
 use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\TeacherAiWorkController;
 use App\Http\Controllers\TeacherAssessmentController;
 use App\Http\Controllers\TeacherAssignmentController;
 use App\Http\Controllers\TeacherCodingController;
@@ -91,14 +92,22 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     //  Student Assessment routes
-    Route::controller(StudentAssessmentController::class)->group(function () {
-        Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
-        Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
-        Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
+        Route::controller(StudentAssessmentController::class)->group(function () {
+            Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
+            Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
+            Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
 
-        // Submitted work
-        Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
+            // Submitted work
+            Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
+        });
 
+
+    // Teacher AI Work routes
+    Route::controller(TeacherAiWorkController::class)->group(function () {
+        Route::get('teacher/ai-work/test/{teacherId}/{testTemplateId}', 'getAiCratedTest');
+        Route::post('teacher/ai-work/create', 'create');
+        Route::put('teacher/ai-work/update/{teacherId}/{testTemplateId}', 'update');
+        Route::delete('teacher/ai-work/delete/{teacherId}/{testTemplateId}', 'delete');
     });
 
     //  Teacher Assessment routes
