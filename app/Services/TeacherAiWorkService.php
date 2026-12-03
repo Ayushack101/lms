@@ -23,11 +23,18 @@ class TeacherAiWorkService
             if (!$teacherAiWork) {
                 return response()->json([
                     'message' => 'No AI-generated test found for the given teacher and test template.'
-                ], 404);;
+                ], 404);
             }
 
             return TestTemplate::where('id', $teacherAiWork->test_template_id)
                 ->where('is_ai_generated', true)
+                ->with([
+                    'questions',
+                    'book',
+                    'subject',
+                    'class',
+                    'chapter'
+                ])
                 ->first();
         }
 

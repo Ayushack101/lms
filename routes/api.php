@@ -92,14 +92,14 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     //  Student Assessment routes
-    Route::controller(StudentAssessmentController::class)->group(function () {
-        Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
-        Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
-        Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
+        Route::controller(StudentAssessmentController::class)->group(function () {
+            Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
+            Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
+            Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
 
-        // Submitted work
-        Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
-    });
+            // Submitted work
+            Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
+        });
 
 
     // Teacher AI Work routes
