@@ -60,4 +60,9 @@ class Teacher extends Model
     {
         return $this->belongsToMany(Series::class, 'series_teacher');
     }
+
+    public function aiWorks()
+    {
+        return $this->hasMany(TeacherAiWork::class, 'teacher_id');
+    }
 }

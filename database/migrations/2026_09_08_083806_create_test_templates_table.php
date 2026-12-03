@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('test_templates', function (Blueprint $table) {
            $table->id();
             $table->string('test_name');
+            $table->boolean('is_ai_generated')->default(false);
             $table->enum('type', ['objective', 'subjective'])->default('objective');
             $table->text('description')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
