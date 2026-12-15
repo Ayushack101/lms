@@ -148,10 +148,20 @@
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">
                                 <h3 class="card-title">Test Questions</h3>
-                                {{-- <button type="button" data-toggle="modal" data-target="#add-teacher-modal"
-                                    class='btn btn-success'><i class="fas fa-plus"></i>
-                                    Add Teacher</button> --}}
+                                <div class="custom-control custom-switch ml-auto">
+                                    <input type="checkbox" class="custom-control-input" id="ai-generated-toggle">
+                                    <label class="custom-control-label" for="ai-generated-toggle">Manual</label>
+                                </div>
                             </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+
+
+                    </div>
+
+                        </div>
                             <div class="card-body">
                                 <table id="teacher-table" class="table table-bordered table-hover table-auto">
                                     <thead>
@@ -174,7 +184,7 @@
                                         $objectiveTests = $tests->where('type', 'objective');
                                         $subjectiveTests = $tests->where('type', 'subjective');
                                             @endphp
-                                            <tr>
+                                            <tr class="test-book-row">
                                                 <td>{{ $loop->iteration }}</td>
                                                 <td>{{ $book->subject->board->board_name }}</td>
                                                 <td>{{ $book->subject->series->series_name }}</td>
@@ -185,7 +195,7 @@
                                                 {{-- Objective Column --}}
                                                 <td>
                                                     @foreach ($objectiveTests as $test)
-                                                        <div class="mb-2 d-flex align-items-center">
+                                                        <div class="mb-2 d-flex align-items-center test-entry" data-ai-generated="{{ $test->is_ai_generated ? '1' : '0' }}">
                                                             <button type="button" data-id="{{ $test->id }}"
                                                                 class="btn btn-sm btn-success view-questions-btn">
                                                                 {{ $test->test_name }}
@@ -196,6 +206,7 @@
                                                             </button>
 
                                                             <button type="button" data-id="{{ $test->id }}"
+                                                                data-delete-url="{{ route('delete.test.template', $test->id) }}"
                                                                 class="btn btn-sm btn-danger delete-btn">
                                                                 <i class="fas fa-trash"></i>
                                                             </button>
@@ -207,7 +218,7 @@
                                                 {{-- Subjective Column --}}
                                                 <td>
                                                     @foreach ($subjectiveTests as $test)
-                                                    <div class="mb-2 d-flex align-items-center">
+                                                    <div class="mb-2 d-flex align-items-center test-entry" data-ai-generated="{{ $test->is_ai_generated ? '1' : '0' }}">
 
                                                         <button type="button" data-id="{{ $test->id }}"
                                                             class="btn btn-sm btn-info view-questions-btn">
@@ -219,6 +230,7 @@
                                                         </button>
 
                                                         <button type="button" data-id="{{ $test->id }}"
+                                                            data-delete-url="{{ route('delete.test.template', $test->id) }}"
                                                             class="btn btn-sm btn-danger delete-btn">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
@@ -230,6 +242,9 @@
                                             </tr>
 
                                         @endforeach
+                                        <tr id="no-matching-tests" class="d-none">
+                                            <td colspan="8" class="text-center text-muted">No tests found for the selected filter.</td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -298,6 +313,44 @@
     <script>
 
         $(document).ready(function () {
+            function filterTestsByAiGenerated() {
+                const selectedValue = $('#ai-generated-toggle').prop('checked') ? '1' : '0';
+                $('label[for="ai-generated-toggle"]').text(selectedValue === '1' ? 'AI Generated' : 'Manual');
+                let visibleRows = 0;
+
+                $('#teacher .test-book-row').each(function () {
+                    let hasMatchingTests = false;
+
+                    $(this).find('.test-entry').each(function () {
+                        const matchesFilter = $(this).attr('data-ai-generated') === selectedValue;
+                        $(this).toggleClass('d-none', !matchesFilter).toggleClass('d-flex', matchesFilter);
+                        hasMatchingTests = hasMatchingTests || matchesFilter;
+                    });
+
+                    $(this).toggleClass('d-none', !hasMatchingTests);
+
+                    if (hasMatchingTests) {
+                        visibleRows++;
+                        $(this).children('td').first().text(visibleRows);
+                    }
+                });
+
+                $('#no-matching-tests').toggleClass('d-none', visibleRows > 0);
+            }
+
+            const testFilterStorageKey = 'assessment-ai-filter:' + window.location.pathname;
+            $('#ai-generated-toggle').prop('checked', sessionStorage.getItem(testFilterStorageKey) === '1');
+            $('#ai-generated-toggle').on('change', function () {
+                sessionStorage.setItem(testFilterStorageKey, this.checked ? '1' : '0');
+                filterTestsByAiGenerated();
+            });
+            filterTestsByAiGenerated();
+
+            $('#teacher').on('click', '.delete-btn', function () {
+                $('#delete-form').attr('action', $(this).attr('data-delete-url'));
+                $('#delete-test-template-modal').modal('show');
+            });
+
         //   Load series on board change
             $('#board_id').on('change', function () {
                 let boardId = $(this).val();
@@ -420,17 +473,7 @@
                 });
             });
 
-            $(document).on('click', '.delete-btn', function () {
 
-                let id = $(this).data('id');
-
-                let url = "{{ route('delete.test.template', ':id') }}";
-                url = url.replace(':id', id);
-
-                $('#delete-form').attr('action', url);
-
-                $('#delete-test-template-modal').modal('show');
-            });
         });
     </script>
 @endpush

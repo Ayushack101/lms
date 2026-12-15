@@ -33,6 +33,7 @@ class storeRequest extends FormRequest
         'status' => 'nullable|in:active,pending',
         'chapter_id' => 'required|exists:chapters,id',
         'question_ids' => 'required|array',
+        'creation_type'=> 'nullable|in:new,old'
         ];
     }
 }

@@ -19,7 +19,8 @@ class TestTemplate extends Model
         'class_id',
         'chapter_id',
         'subject_id',
-        'is_ai_generated'
+        'is_ai_generated',
+        'creation_type'
     ];
 
     public function questions()
@@ -32,19 +33,23 @@ class TestTemplate extends Model
         return $this->belongsTo(Book::class);
     }
 
+    public function subject()
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
     public function class()
     {
         return $this->belongsTo(Classes::class);
     }
+
     public function chapter()
     {
         return $this->belongsTo(Chapter::class);
     }
+
     public function teacherAiWork()
     {
         return $this->hasOne(TeacherAiWork::class, 'test_template_id');
     }
-
-
-
 }

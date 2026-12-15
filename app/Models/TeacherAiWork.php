@@ -23,4 +23,8 @@ class TeacherAiWork extends Model
         return $this->belongsTo(TestTemplate::class);
     }
 
+    public function assessmentQuestions()
+    {
+        return $this->hasMany(TeacherAssessmentQuestion::class, 'teacher_assessment_id');
+    }
 }
