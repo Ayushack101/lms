@@ -16,6 +16,7 @@ return new class extends Migration
             $table->date('start_date');
             $table->date('end_date');
             $table->enum('status', ['active', 'pending'])->default('pending');
+            $table->enum('creation_type',['new', 'old'])->default('old');
             $table->foreignId('teacher_id')->constrained('teachers')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('test_template_id')->constrained('test_templates')->cascadeOnUpdate()->cascadeOnDelete();
             $table->foreignId('class_id')->constrained('classes')->cascadeOnUpdate()->cascadeOnDelete();

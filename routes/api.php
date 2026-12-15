@@ -102,13 +102,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
     });
 
-
     // Teacher AI Work routes
     Route::controller(TeacherAiWorkController::class)->group(function () {
-        Route::get('teacher/ai-work/test/{teacherId}/{testTemplateId}', 'getAiCratedTest');
+        Route::get('teacher/ai-work/test/{chapter_id}/{teacher_id}', 'test');
+        Route::get('teacher/ai-work/alltests/{teacherId}', 'getAiallCratedTest');
         Route::post('teacher/ai-work/create', 'create');
         Route::put('teacher/ai-work/update/{teacherId}/{testTemplateId}', 'update');
-        Route::delete('teacher/ai-work/delete/{teacherId}/{testTemplateId}', 'delete');
+        Route::delete('teacher/ai-work/delete/{teacherId}/{assessmentId}', 'delete');
+
     });
 
     //  Teacher Assessment routes

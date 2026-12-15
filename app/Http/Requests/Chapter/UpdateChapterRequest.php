@@ -21,13 +21,12 @@ class UpdateChapterRequest extends FormRequest
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
-{
-    return [
-        'book_id' => 'required|exists:books,id',
+    {
+        return [
+            'book_id' => 'required|exists:books,id',
+            'chapter_position' => 'required|string|max:255|unique:chapters,chapter_position,'.$this->route('id').',id,book_id,'.$this->book_id,
+            'chapter_name' => 'required|string|max:255|unique:chapters,chapter_name,'.$this->route('id').',id,book_id,'.$this->book_id,
+        ];
 
-        'chapter_position' => 'required|string|max:255|unique:chapters,chapter_position,'.$this->route('id'),
-
-        'chapter_name' => 'required|string|max:255|unique:chapters,chapter_name,'.$this->route('id'),
-    ];
-}
+    }
 }

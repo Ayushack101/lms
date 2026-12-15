@@ -18,6 +18,7 @@ class TeacherAssessment extends Model
         'start_date',
         'end_date',
         'status',
+        'creation_type'
     ];
 
     public function teacher()

@@ -23,25 +23,26 @@ class StoreTeacherAiWorkRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'test_name' => 'required|string|max:255',
-            'is_ai_generated' => 'required|boolean',
-            'type' => 'required|string',
-            'status' => 'required|string',
+            // Test Template
+            'test_name' => 'nullable|string|max:255',
+            'is_ai_generated' => 'nullable|boolean',
+            'status' => 'nullable|string',
             'book_id' => 'required|exists:books,id',
             'subject_id' => 'required|exists:subjects,id',
             'class_id' => 'required|exists:classes,id',
             'chapter_id' => 'required|exists:chapters,id',
             'description' => 'nullable|string',
+            'type' => 'nullable|string',
+            'creation_type'=> 'nullable|in:new,old',
 
-
+            // Teacher AI Work
             'teacher_id' => 'required|exists:teachers,id',
-            'test_template_id' => 'required|exists:test_templates,id',
-            'question_ids' => 'required|array',
+            'questions' => 'required|array|min:1',
 
-
+            // Teacher Assessment
+            'section_id' => 'required|exists:sections,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
-
 
         ];
     }

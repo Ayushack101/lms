@@ -4,13 +4,12 @@ namespace App\Services;
 
 use App\Models\Book;
 use App\Models\Chapter;
-use App\Models\Classes;
-use App\Models\Teacher;
-use App\Models\TestTemplate;
-use App\Models\TeacherAssessment;
-use App\Models\StudentAssessmentAttempt;
 use App\Models\StudentAssessmentAnswer;
+use App\Models\StudentAssessmentAttempt;
+use App\Models\Teacher;
+use App\Models\TeacherAssessment;
 use App\Models\teacherAssessmentQuestion;
+use App\Models\TestTemplate;
 use Illuminate\Support\Facades\DB;
 
 class TeacherAssessmentService
@@ -19,87 +18,102 @@ class TeacherAssessmentService
     {
         $teacher = Teacher::where('id', $teacher_id)->first();
         $books = $teacher->books()->where('subject_id', $subjectId)->with('class')->orderBy('id', 'asc')->get();
+
         return $books;
     }
 
     public function getClassByBookId(int $bookId)
     {
-        $class = book::where('id', $bookId)->first()->class()->pluck('class')->toArray();
+        $class = Book::where('id', $bookId)->first()->class()->pluck('class')->toArray();
+
         return $class;
     }
-    public function getChapterByBook(int $bookId){
+
+    public function getChapterByBook(int $bookId)
+    {
         $chapter = Chapter::where('book_id', $bookId)->get();
+
         return $chapter;
     }
 
     public function getTestsByBook(int $chapter_id)
     {
-        $chapter_id = Chapter::where('id', $chapter_id)->first();
-        $tests = TestTemplate::where('chapter_id', $chapter_id->id)->with('questions')->get();
+        $tests = TestTemplate::where('chapter_id', $chapter_id)->where('is_ai_generated', false)->with('questions')->get();
+
         return $tests;
     }
 
+    public function teacherAssignAssessment(array $data)
+    {
+        DB::beginTransaction();
+
+        try {
 
 
+            $assessment = TeacherAssessment::where([
+                'test_template_id' => $data['test_template_id'],
+                'section_id' => $data['section_id'],
+            ])->first();
 
-public function teacherAssignAssessment(array $data)
-{
-    DB::beginTransaction();
+            if ($assessment) {
+                DB::rollBack();
 
-    try {
-        $assessment = TeacherAssessment::where([
-            'test_template_id' => $data['test_template_id'],
-            'section_id' => $data['section_id'],
-        ])->first();
+                return response()->json([
+                    'message' => 'This test is already assigned to this section.',
+                ], 422);
+            }
 
-        if ($assessment) {
-            DB::rollBack();
-            return response()->json([
-                'message' => 'This test is already assigned to this section.'
-            ], 422);
-        }
-
-        // 1. Create teacher assessment
-        $teacherAssessment = TeacherAssessment::create([
-            'teacher_id' => $data['teacher_id'],
-            'test_template_id' => $data['test_template_id'],
-            'class_id' => $data['class_id'],
-            'section_id' => $data['section_id'],
-            'book_id' => $data['book_id'],
-            'chapter_id' => $data['chapter_id'],
-            'start_date' => $data['start_date'],
-            'end_date' => $data['end_date'],
-            'status' => $data['status'],
-        ]);
-
-        // 2. Insert selected questions
-        foreach ($data['question_ids'] as $questionId) {
-
-            teacherAssessmentQuestion::create([
-                'teacher_assessment_id' => $teacherAssessment->id,
-                'question_id' => $questionId,
+            // 1. Create teacher assessment
+            $teacherAssessment = TeacherAssessment::create([
+                'teacher_id' => $data['teacher_id'],
+                'test_template_id' => $data['test_template_id'],
+                'class_id' => $data['class_id'],
+                'section_id' => $data['section_id'],
+                'book_id' => $data['book_id'],
+                'chapter_id' => $data['chapter_id'],
+                'start_date' => $data['start_date'],
+                'end_date' => $data['end_date'],
+                'status' => $data['status'],
+                'creation_type'=> $data['creation_type'] ?? 'old'
             ]);
+
+            // 2. Insert selected questions
+            foreach ($data['question_ids'] as $questionId) {
+
+                teacherAssessmentQuestion::create([
+                    'teacher_assessment_id' => $teacherAssessment->id,
+                    'question_id' => $questionId,
+                ]);
+            }
+
+            DB::commit();
+
+            return $teacherAssessment;
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            throw $e;
         }
-
-        DB::commit();
-
-        return $teacherAssessment;
-
-    } catch (\Exception $e) {
-
-        DB::rollBack();
-
-        throw $e;
     }
-}
 
     public function getAssessmentByTeacher(int $teacher_id)
     {
-        $assessments = TeacherAssessment::where('teacher_id', $teacher_id)->with('testTemplate', 'class', 'book', 'section', 'chapter', 'assessmentQuestions.question')->get();
-        return $assessments;
+        return TeacherAssessment::where('teacher_id', $teacher_id)
+            ->whereHas('testTemplate', function ($query) {
+                $query->where('is_ai_generated', false);
+            })
+            ->with([
+                'testTemplate',
+                'class',
+                'book',
+                'section',
+                'chapter',
+                'assessmentQuestions.question',
+            ])
+            ->get();
     }
-
-
 
     public function editAssessment(int $id, array $data)
     {
@@ -144,11 +158,13 @@ public function teacherAssignAssessment(array $data)
             throw $e;
         }
     }
-     public function deleteAssessment(int $id)
-     {
-         $assessment = TeacherAssessment::where('id', $id)->delete();
-         return $assessment;
-     }
+
+    public function deleteAssessment(int $id)
+    {
+        $assessment = TeacherAssessment::where('id', $id)->delete();
+
+        return $assessment;
+    }
 
     public function getSubmitedWork(int $teacherId, int $bookId, int $sectionId)
     {
@@ -158,26 +174,27 @@ public function teacherAssignAssessment(array $data)
                 'studentAssessmentAttempts' => function ($query) {
                     $query->where('is_submitted', 'submitted')
                         ->with('answers.question', 'student');
-                }
+                },
             ])
             ->get();
 
         return $assessment;
     }
 
-    public function getteacherClassByTeacher(int $teacher_id){
+    public function getteacherClassByTeacher(int $teacher_id)
+    {
         $class = Teacher::where('id', $teacher_id)->first()->classes()->get();
+
         return $class;
     }
-
 
     //  ** submitted work
     public function editSubmittedWork(int $assessmentId, int $studentId, array $data)
     {
         $attempt = StudentAssessmentAttempt::where('assessment_id', $assessmentId)->where('student_id', $studentId)->first();
-        if (!$attempt) {
+        if (! $attempt) {
             return response()->json([
-                'message' => 'Assessment attempt not found'
+                'message' => 'Assessment attempt not found',
             ], 404);
         }
 
@@ -191,9 +208,9 @@ public function teacherAssignAssessment(array $data)
 
             $question = $questions->find($answer['question_id']);
 
-            if (!$question) {
+            if (! $question) {
                 return response()->json([
-                    'message' => 'Question ID ' . $answer['question_id'] . ' does not belong to this assessment test template'
+                    'message' => 'Question ID '.$answer['question_id'].' does not belong to this assessment test template',
                 ], 422);
             }
 
@@ -203,7 +220,7 @@ public function teacherAssignAssessment(array $data)
                 ->where('question_id', $answer['question_id'])
                 ->update([
                     'marks_obtained' => $answer['marks_obtained'],
-                    'is_correct' => $isCorrect
+                    'is_correct' => $isCorrect,
                 ]);
 
             $obtainedMarks += $answer['marks_obtained'];
@@ -211,13 +228,11 @@ public function teacherAssignAssessment(array $data)
 
         $attempt->update([
             'obtained_marks' => $obtainedMarks,
-            'is_teacher_checked' => "checked"
+            'is_teacher_checked' => 'checked',
         ]);
 
         return response()->json([
-            'message' => 'Submitted work updated successfully'
+            'message' => 'Submitted work updated successfully',
         ]);
     }
-
-
 }

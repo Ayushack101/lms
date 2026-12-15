@@ -32,12 +32,10 @@ class UpdateTeacherAiWorkRequest extends FormRequest
             'class_id' => 'required|exists:classes,id',
             'chapter_id' => 'required|exists:chapters,id',
             'description' => 'nullable|string',
-
-
+            'section_id' => 'required|exists:sections,id',
 
             'teacher_id' => 'required|exists:teachers,id',
-            'test_template_id' => 'required|exists:test_templates,id',
-            'question_ids' => 'required|array',
+            'questions' => 'required|array',
 
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',

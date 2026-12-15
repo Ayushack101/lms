@@ -58,6 +58,7 @@ class AssesmentService
                 'type' => $request->type,
                 'description' => $request->description,
                 'status' => 'active',
+                'creation_type' => 'menually'
             ]);
 
             Excel::import(

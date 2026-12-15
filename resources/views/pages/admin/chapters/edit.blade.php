@@ -103,7 +103,7 @@
 
                                         @foreach ($books as $book)
                                             <option value="{{ $book->id }}"
-                                                data-subject-id="{{ $book->subject_id }}"
+                                                data-series-id="{{ $book->series_id }}"
                                                 @selected(old('book_id', $chapter->book_id) == $book->id)>
                                                 {{ $book->book_name }}
                                             </option>
@@ -144,5 +144,5 @@
 @endsection
 
 @push('scripts')
-    @include('pages.admin.course-dropdowns', ['selectedBook' => $book])
+    @include('pages.admin.course-dropdowns', ['selectedBook' => $chapter->book])
 @endpush
