@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AIQuestionGeneratorController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BookController;
@@ -92,14 +93,14 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     //  Student Assessment routes
-        Route::controller(StudentAssessmentController::class)->group(function () {
-            Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
-            Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
-            Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
+    Route::controller(StudentAssessmentController::class)->group(function () {
+        Route::get('student/assigned-tests/all-assigned/{teacherId}/{classId}/{sectionId}', 'index');
+        Route::get('student/assigned-tests/question/{assessmentId}', 'getquestions');
+        Route::post('student/assigned-tests/attempt/{assessmentId}/{studentId}', 'attemptAssessment');
 
-            // Submitted work
-            Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
-        });
+        // Submitted work
+        Route::get('student/assigned-tests/answers/{attemptId}', 'getAnswerByAttemptId');
+    });
 
 
     // Teacher AI Work routes
@@ -183,6 +184,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::controller(StudentCodingController::class)->group(function () {
         Route::get('student/coding/created-project/{teacher_id}/{class_id}/{section_id}', 'getProjetcs');
         Route::post('student/coding/project/attempt/{project_id}/{student_id}', 'submitProject');
+    });
+
+    // AI Question Generation Route
+    Route::controller(AIQuestionGeneratorController::class)->group(function () {
+        Route::post('/generate-questions', 'generate')->name('generate.questions');
     });
 
 });

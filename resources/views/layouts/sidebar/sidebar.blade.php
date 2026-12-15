@@ -259,6 +259,15 @@
             </p>
           </a>
         </li>
+        <li class="nav-item">
+          <a href="{{ route('books.rag.documents.index') }}" class="nav-link">
+            <i class="nav-icon fas fa-book"></i>
+            <p>
+              Book Documents
+              {{-- <span class="right badge badge-danger">New</span> --}}
+            </p>
+          </a>
+        </li>
         {{-- <li class="nav-item menu-open">
           <a href="#" class="nav-link active">
             <i class="nav-icon fas fa-table"></i>

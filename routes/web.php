@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BookContentFileController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BookRagDocumentController;
 use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\ClassesController;
 use App\Http\Controllers\ContentController;
@@ -15,7 +16,6 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherCourseController;
-use App\Models\Series;
 use Illuminate\Support\Facades\Route;
 
 // Admin Login Routes
@@ -178,4 +178,12 @@ Route::prefix('admin')
 
         Route::get('get-series-by-board/{boardId}', [TeacherController::class, 'getSeriesByBoard'])->name('teachers.series');
         Route::get('get-subjects-by-series', [TeacherController::class, 'getSubjectsBySeries'])->name('teachers.subjects');
+
+        // Book RAG Document Upload Route
+        Route::controller(BookRagDocumentController::class)->group(function () {
+            Route::get('books-rag-documents', 'index')->name('books.rag.documents.index');
+            Route::get('books-rag-documents/create', 'create')->name('books.rag.documents.create');
+            Route::post('books-rag-documents/upload-txt', 'uploadTxt')->name('books.rag.documents.upload.txt');
+            Route::post('books-rag-documents/delete/{id}', 'delete')->name('books.rag.documents.delete');
+        });
     });

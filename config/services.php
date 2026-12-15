@@ -45,12 +45,14 @@ return [
 
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
-
         'url' => env(
             'OPENAI_API_URL',
             'https://api.openai.com/v1'
         ),
-
+        'embedding_model' => env(
+            'OPENAI_EMBEDDING_MODEL',
+            'text-embedding-3-small'
+        ),
         'response_model' => env(
             'OPENAI_RESPONSE_MODEL',
             'gpt-4.1-mini'

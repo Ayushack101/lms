@@ -37,7 +37,13 @@ class Book extends Model
         return $this->belongsToMany(Teacher::class, 'teacher_books');
     }
 
-    public function chapters(){
+    public function chapters()
+    {
         return $this->hasMany(Chapter::class);
+    }
+
+    public function ragDocument()
+    {
+        return $this->hasOne(BookRagDocument::class);
     }
 }
