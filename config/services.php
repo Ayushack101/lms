@@ -55,7 +55,7 @@ return [
         ),
         'response_model' => env(
             'OPENAI_RESPONSE_MODEL',
-            'gpt-4.1-mini'
+            'gpt-6.2-sol'
         ),
     ],
 ];

@@ -35,10 +35,10 @@ class AIQuestionGeneratorController extends Controller
                 'required',
                 Rule::in(['mcq', 'true_false', 'fill_blank', 'short_answer', 'long_answer', 'competency_based']),
             ],
-            // 'difficulty' => [
-            //     'required',
-            //     Rule::in(['easy', 'medium', 'hard']),
-            // ],
+            'difficulty' => [
+                'required',
+                Rule::in(['easy', 'medium', 'hard']),
+            ],
         ]);
 
         try {
@@ -51,6 +51,7 @@ class AIQuestionGeneratorController extends Controller
             ]);
 
         } catch (Throwable $e) {
+
             return response()->json([
                 'success' => false,
                 'message' => 'Unable to generate questions. Please try again.',

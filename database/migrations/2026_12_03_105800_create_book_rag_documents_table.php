@@ -13,10 +13,9 @@ return new class extends Migration
     {
         Schema::create('book_rag_documents', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('book_id')->unique()->constrained('books')->cascadeOnDelete();
+            $table->foreignId('book_id')->unique()->constrained('books')->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('original_txt_path');
             $table->string('openai_vector_store_id')->nullable()->unique();
-            // $table->string('openai_file_id')->nullable()->unique();
             $table->enum('status', [
                 'pending',
                 'processing',

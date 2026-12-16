@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AIQuestionGeneratorController;
+use App\Http\Controllers\AiStudyHelperController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BookController;
@@ -192,4 +193,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/generate-questions', 'generate')->name('generate.questions');
     });
 
+    Route::controller(AiStudyHelperController::class)->group(function () {
+        Route::post('/ai-study-helper/chat', 'chat')->name('ai.study.helper.chat');
+        Route::get('/ai-study-helper/conversations', 'index')->name('ai.study.helper.conversations');
+        Route::get('/ai-study-helper/conversations/{id}', 'show')->name('ai.study.helper.conversation.show');
+        Route::delete('/ai-study-helper/conversations/{id}', 'destroy')->name('ai.study.helper.conversation.destroy');
+    });
 });

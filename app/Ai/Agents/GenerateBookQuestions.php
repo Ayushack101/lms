@@ -18,6 +18,13 @@ class GenerateBookQuestions implements Agent, Conversational, HasStructuredOutpu
 {
     use Promptable;
 
+    public function __construct(
+        public string $vectorStoreId,
+        public int $bookId,
+        public int $chapterId
+    ) {
+    }
+
     /**
      * Get the instructions that the agent should follow.
      */
