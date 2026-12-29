@@ -113,7 +113,7 @@ class ProcessBookRagDocument implements ShouldQueue
 
         // Remove an incomplete store from a previous attempt.
         if ($ragDocument->openai_vector_store_id) {
-        
+
             Stores::delete(
                 $ragDocument->openai_vector_store_id
             );

@@ -20,7 +20,7 @@ class AuthController extends Controller
         return view('pages.login');
     }
     public function login(LoginRequest $request): RedirectResponse
-    {
+    {   
         $redirect = $this->authService->login($request->validated());
 
         $request->session()->regenerate();

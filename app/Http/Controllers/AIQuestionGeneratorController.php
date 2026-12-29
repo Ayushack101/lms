@@ -10,7 +10,7 @@ class AIQuestionGeneratorController extends Controller
 {
     public function __construct(private BookQuestionGeneratorService $questionGeneratorService)
     {
-    }
+    } 
 
     public function generate(Request $request)
     {
@@ -51,7 +51,6 @@ class AIQuestionGeneratorController extends Controller
             ]);
 
         } catch (Throwable $e) {
-
             return response()->json([
                 'success' => false,
                 'message' => 'Unable to generate questions. Please try again.',
