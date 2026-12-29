@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Ai\Files\Document;
 use Laravel\Ai\Stores;
 use Throwable;
@@ -56,8 +57,8 @@ class ProcessBookRagDocument implements ShouldQueue
         $originalPath = Storage::disk('local')->path($ragDocument->original_txt_path);
 
         if (! file_exists($originalPath)) {
-                throw new \RuntimeException(
-                    'Original TXT file not found.'
+            throw new \RuntimeException(
+                'Original TXT file not found.'
             );
         }
 
@@ -79,17 +80,20 @@ class ProcessBookRagDocument implements ShouldQueue
         $chapterFiles = [];
 
         foreach ($chapters as $chapter) {
-
             $chapterContent =
                 "Chapter {$chapter['chapter_number']} : "
-                .$chapter['chapter_title']
-                ."\n\n"
-                .trim($chapter['content']);
+                . $chapter['chapter_title']
+                . "\n\n"
+                . trim($chapter['content']);
+
+            $bookSlug = Str::slug($ragDocument->book->book_name);
 
             $chapterPath = sprintf(
-                'book-rag/chapters/%s/chapter_%s.txt',
+                'book-rag/%s/chapters/%s/chapter_%s.txt',
+                $bookSlug,
                 $ragDocument->book_id,
                 $chapter['chapter_id']
+
             );
 
             $saved = Storage::disk('local')->put(
@@ -126,9 +130,9 @@ class ProcessBookRagDocument implements ShouldQueue
         // Create one vector store for the complete book.
         $store = Stores::create(
             name: $ragDocument->book->book_name
-            .' - Book Knowledge Base',
+                . ' - Book Knowledge Base',
             description: 'Chapter-wise knowledge base for book ID '
-            .$ragDocument->book_id
+                . $ragDocument->book_id
         );
 
         // Save vector store ID immediately.

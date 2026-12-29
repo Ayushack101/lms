@@ -5,7 +5,7 @@ use Laravel\Ai\AiServiceProvider;
 
 return [
     AppServiceProvider::class,
-    AiServiceProvider::class
+    AiServiceProvider::class,
 ];
 
 

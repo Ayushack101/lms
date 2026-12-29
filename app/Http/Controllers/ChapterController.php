@@ -46,7 +46,7 @@ class ChapterController extends Controller
 
      public function createChapter(StoreChapterRequest $request){
         $this->chapterSerivece->create($request->validated());
-        return redirect()->route('chapters.index')->with('success', 'Chapters created successfully.');
+        return redirect()->back()->with('success', 'Chapters created successfully.');
      }
         public function editChapter(int $id)
         {

@@ -45,6 +45,13 @@ class TeacherCodingController extends Controller
         $class = $this->teacherCodingService->getClassByBookId($bookId);
         return ClassResource::collection($class);
     }
+    public function language(int $bookId){
+        return $this->teacherCodingService->getLanguageByBook($bookId);
+    }
+    public function Studentlanguage(int $teacher_id, int $student_id){
+        return $this->teacherCodingService->getLanguageByStudentClass( $teacher_id,  $student_id);
+    }
+
     public function createproject(TeacherCodingStoreRequest $request){
          $projects = $this->teacherCodingService->createProject($request->validated());
          return $projects;

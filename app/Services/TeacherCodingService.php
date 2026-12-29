@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Book;
+use App\Models\CodingLanguage;
+use App\Models\Student;
 use App\Models\StudentCodingLabAttempt;
 use App\Models\Teacher;
 use App\Models\TeacherCodingLab;
@@ -25,6 +27,23 @@ class TeacherCodingService
     {
         $class = Book::where('id', $bookId)->first()->class()->get();
         return $class;
+    }
+
+    public function getLanguageByBook(int $bookId)
+    {
+        return CodingLanguage::where('book_id', $bookId)->get();
+    }
+
+    public function getLanguageByStudentClass(int $teacher_id, int $student_id)
+    {
+        $student = Student::findOrFail($student_id);
+        $teacher = Teacher::findOrFail($teacher_id);
+        $books = $teacher->books()->where('books.class_id', $student->class_id);
+        $language = CodingLanguage::whereHas('book', function ($query) use ($books) {
+            $query->whereIn('books.id', $books->select('books.id'));
+        })->get();
+
+        return $language;
     }
 
     public function createProject(array $data)

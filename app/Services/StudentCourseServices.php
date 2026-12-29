@@ -50,6 +50,7 @@ class StudentCourseServices
       return $book->contents()->whereIn('allow', ['both', 'student'])->orderBy('id', 'asc')->get();
    }
 
+
    public function getContentFilesByTeacherId(int $teacher_id, int $class_id, int $subject_id, int $content_id)
    {
       $teacher = Teacher::findOrFail($teacher_id);

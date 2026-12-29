@@ -23,7 +23,7 @@ class UpdateTeacherAiWorkRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'test_name' => 'required|string|max:255',
+            // 'test_name' => 'required|string|max:255',
             'is_ai_generated' => 'required|boolean',
             'type' => 'required|string',
             'status' => 'required|string',
@@ -31,11 +31,11 @@ class UpdateTeacherAiWorkRequest extends FormRequest
             'subject_id' => 'required|exists:subjects,id',
             'class_id' => 'required|exists:classes,id',
             'chapter_id' => 'required|exists:chapters,id',
-            'description' => 'nullable|string',
+            // 'description' => 'nullable|string',
             'section_id' => 'required|exists:sections,id',
 
             'teacher_id' => 'required|exists:teachers,id',
-            'questions' => 'required|array',
+            'question_ids' => 'required|array',
 
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',

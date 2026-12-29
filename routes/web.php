@@ -9,6 +9,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookRagDocumentController;
 use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\ClassesController;
+use App\Http\Controllers\CodeLanguageController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SeriesController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeacherCourseController;
+use App\Models\CodingLanguage;
 use Illuminate\Support\Facades\Route;
 
 // Admin Login Routes
@@ -78,6 +80,32 @@ Route::prefix('admin')
             Route::put('chapters/{id}', 'update')->name('chapters.update');
             Route::delete('chapters/{id}', 'destroy')->name('chapters.destroy');
         });
+
+        // CodingLanguages
+             Route::controller(CodeLanguageController::class)->group(function () {
+                Route::get("coding-lanuages", "index")->name("coding-languages.index");
+                Route::get('coding-lanuages/create', 'creatPage')->name('coding-lanuages.create');
+                Route::post('coding-lanuages/store', 'store')->name('coding-lanuages.store');
+                Route::get('coding-lanuages/{id}/edit', 'editLangauge')->name('coding-lanuages.edit');
+                Route::put('coding-lanuages/{id}', 'update')->name('coding-lanuages.update');
+                Route::delete('coding-lanuages/{id}', 'destroy')->name('coding-lanuages.destroy');
+             });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         // Classes routes
         Route::controller(ClassesController::class)->group(function () {

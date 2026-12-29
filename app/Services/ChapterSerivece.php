@@ -16,18 +16,17 @@ class ChapterSerivece
             return Chapter::with('book')->orderBy('id', 'asc')->get();
         }
         public function paginate(int $perPage = 10, ?string $search = null): LengthAwarePaginator
-    {
-        $query = Chapter::latest();
+        {
+            $query = Chapter::latest();
+            if ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('chapter_name', 'like', "%{$search}%");
 
-        // if ($search) {
-        //     $query->where(function ($query) use ($search) {
-        //         $query->where('content_name', 'like', "%{$search}%")
-        //             ->orWhere('allow', 'like', "%{$search}%");
-        //     });
-        // }
+                });
+            }
 
-        return $query->paginate($perPage)->withQueryString();
-    }
+            return $query->paginate($perPage)->withQueryString();
+        }
         public function create(array $data){
             $chapters = Chapter::create([
                         'book_id' => $data['book_id'],
@@ -43,6 +42,7 @@ class ChapterSerivece
          public function find(int $id){
              return Chapter::find($id);
          }
+
         public function edit(int $id, array $data){
               $chapters = Chapter::findOrFail($id);
             $chapters->update([

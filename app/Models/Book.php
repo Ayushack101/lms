@@ -46,4 +46,8 @@ class Book extends Model
     {
         return $this->hasOne(BookRagDocument::class);
     }
+    public function codingLanguages()
+    {
+        return $this->hasMany(CodingLanguage::class);
+    }
 }

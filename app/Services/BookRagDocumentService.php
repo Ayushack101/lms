@@ -40,8 +40,10 @@ class BookRagDocumentService
 
         $fileName = Str::uuid().'.txt';
 
+        $book_slug = Str::slug($book->book_name);
+
         $filePath = $file->storeAs(
-            'book-rag/original',
+            "book-rag/{$book_slug}/original",
             $fileName,
             'local'
         );
@@ -87,7 +89,7 @@ class BookRagDocumentService
         try {
             DB::transaction(function () use ($id) {
                 $ragDocument = BookRagDocument::find($id);
-                if (! $ragDocument) {
+                if (!$ragDocument) {
                     return;
                 }
 
@@ -111,5 +113,5 @@ class BookRagDocumentService
         }
     }
 
-    
+
 }

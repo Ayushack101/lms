@@ -8,8 +8,8 @@ use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Messages\Message;
 use Laravel\Ai\Promptable;
-use Laravel\Ai\Providers\Tools\ProviderTool;
 use Laravel\Ai\Providers\Tools\FileSearch;
+use Laravel\Ai\Providers\Tools\ProviderTool;
 use Stringable;
 
 class AiStudyHelper implements Agent, Conversational, HasTools
@@ -19,16 +19,16 @@ class AiStudyHelper implements Agent, Conversational, HasTools
     public function __construct(
         public string $vectorStoreId,
         public int $bookId,
-        public int $chapterId
-    ) {
-    }
+        public int $chapterId,
+        public iterable $conversationMessages = []
+    ) {}
 
     /**
      * Get the instructions that the agent should follow.
      */
     public function instructions(): Stringable|string
     {
-        return "
+        return '
             You are an AI StudyHelper for students.
 
             Your job is to help students understand their
@@ -55,7 +55,7 @@ class AiStudyHelper implements Agent, Conversational, HasTools
 
             7. Format answers using headings, bullet points
                and examples wherever appropriate.
-        ";
+        ';
     }
 
     /**
@@ -65,7 +65,7 @@ class AiStudyHelper implements Agent, Conversational, HasTools
      */
     public function messages(): iterable
     {
-        return [];
+        return $this->conversationMessages;
     }
 
     /**
