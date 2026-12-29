@@ -35,10 +35,10 @@ class AIQuestionGeneratorController extends Controller
                 'required',
                 Rule::in(['mcq', 'true_false', 'fill_blank', 'short_answer', 'long_answer', 'competency_based']),
             ],
-            'difficulty' => [
-                'required',
-                Rule::in(['easy', 'medium', 'hard']),
-            ],
+            // 'difficulty' => [
+            //     'required',
+            //     Rule::in(['easy', 'medium', 'hard']),
+            // ],
         ]);
 
         try {

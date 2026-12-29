@@ -43,7 +43,7 @@ class BookQuestionGeneratorService
             Book: %s
             Chapter: %s
             Question Type: %s
-            Difficulty: %s
+            
 
             First search the selected chapter using File Search.
 
@@ -54,7 +54,7 @@ class BookQuestionGeneratorService
             $book->book_name,
             $chapter->chapter_name,
             $data['question_type'],
-            $data['difficulty']
+            // $data['difficulty']
         );
 
         $response = $agent->prompt(
@@ -68,7 +68,7 @@ class BookQuestionGeneratorService
             'chapter_id' => $chapter->id,
             'chapter_name' => $chapter->chapter_name,
             'question_type' => $data['question_type'],
-            'difficulty' => $data['difficulty'],
+            // 'difficulty' => $data['difficulty'],
             'requested_count' => $data['number_of_questions'],
             'generated_count' => count($response['questions']),
             'questions' => $response['questions'],

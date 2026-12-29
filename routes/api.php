@@ -107,7 +107,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::controller(TeacherAiWorkController::class)->group(function () {
         Route::get('teacher/ai-work/test/{chapter_id}/{teacher_id}', 'test');
         Route::get('teacher/ai-work/alltests/{teacherId}', 'getAiallCratedTest');
-        Route::post('teacher/ai-work/create', 'create');
+        Route::post('teacher/ai-work/create', 'create');  // New Creation
         Route::put('teacher/ai-work/update/{teacherId}/{testTemplateId}', 'update');
         Route::delete('teacher/ai-work/delete/{teacherId}/{assessmentId}', 'delete');
 
@@ -170,13 +170,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('teacher/coding/subjects/{seriesid}/{teacher_id}', 'subjects');
         Route::get('teacher/coding/books/{subject_id}/{teacher_id}', 'books');
         Route::get('teacher/coding/classes/{book_id}', 'class');
+        Route::get('teacher/coding/langauge/{bookId}', 'language');
+        Route::get('teacher/coding/student-langauge/{teacherId}/{studentId}', 'Studentlanguage');
 
         Route::post('teacher/coding/project/create', 'createproject');
         Route::get('teacher/coding/created-project/{teacher_id}', 'CreatedProjects');
         Route::post('teacher/coding/project/edit/{project_id}', 'updateProject');
         Route::get('teacher/coding/project/delete/{project_id}', 'deleteProject');
         Route::delete('teacher/coding/project/delete/{project_id}', 'deleteProject');
-
         // Submitted work
         Route::get('teacher/coding/submitted-project/{teacher_id}/{book_id}/{section_id}', 'getSubmittedproject');
         Route::post('teacher/coding/submitted-project/update', 'updateSubmittedproject');
@@ -198,5 +199,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/ai-study-helper/conversations', 'index')->name('ai.study.helper.conversations');
         Route::get('/ai-study-helper/conversations/{id}', 'show')->name('ai.study.helper.conversation.show');
         Route::delete('/ai-study-helper/conversations/{id}', 'destroy')->name('ai.study.helper.conversation.destroy');
+
+        // Series, Subject, Book, Chapter
+        Route::get('/ai-study-helper/series/{board_id}/{teacher_id}', 'series');
+        Route::get('/ai-study-helper/subject/{series_id}/{teacher_id}', 'subjects');
+        Route::get('/ai-study-helper/book/{subject_id}/{teacher_id}', 'books');
+        Route::get('/ai-study-helper/chapter/{book_id}', 'chapters');
+
     });
 });

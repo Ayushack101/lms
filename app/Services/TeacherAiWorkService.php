@@ -142,10 +142,10 @@ class TeacherAiWorkService
 
             // 3. Update Test Template
             $testTemplate->update([
-                'test_name' => $data['test_name'],
+                'test_name' => $data['type'] ?? null,
                 'is_ai_generated' => true,
                 'type' => $data['type'],
-                'description' => $data['description'],
+                // 'description' => $data['description'],
                 'status' => $data['status'],
                 'book_id' => $data['book_id'],
                 'subject_id' => $data['subject_id'],
@@ -156,7 +156,7 @@ class TeacherAiWorkService
             // 4. Update / Create Questions
             $questionIds = [];
 
-            foreach ($data['questions'] ?? [] as $question) {
+            foreach ($data['question_ids'] ?? [] as $question) {
 
                 if (! empty($question['id'])) {
 
@@ -200,7 +200,6 @@ class TeacherAiWorkService
             // 6. Find Teacher Assessment
             $teacherAssessment = TeacherAssessment::where('teacher_id', $teacherId)
                 ->where('test_template_id', $testTemplateId)
-                ->where('section_id', $data['section_id'])
                 ->first();
 
             // 7. Update or Create Teacher Assessment

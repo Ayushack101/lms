@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('chapters', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('book_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
+            $table->foreignId('book_id')->constrained("books")->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('chapter_position');
             $table->string('chapter_name');
             $table->timestamps();

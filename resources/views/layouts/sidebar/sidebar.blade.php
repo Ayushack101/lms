@@ -170,6 +170,15 @@
           </ul>
         </li>
                 <li class="nav-item">
+          <a href="{{ route('coding-languages.index') }}" class="nav-link">
+            <i class="nav-icon fas fa-book"></i>
+            <p>
+              Coding Languages
+              {{-- <span class="right badge badge-danger">New</span> --}}
+            </p>
+          </a>
+        </li>
+                <li class="nav-item">
           <a href="{{ route('chapters.index') }}" class="nav-link">
             <i class="nav-icon fas fa-book"></i>
             <p>
