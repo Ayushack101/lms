@@ -8,7 +8,7 @@ use App\Models\StudentAssessmentAnswer;
 use App\Models\StudentAssessmentAttempt;
 use App\Models\Teacher;
 use App\Models\TeacherAssessment;
-use App\Models\teacherAssessmentQuestion;
+use App\Models\TeacherAssessmentQuestion;
 use App\Models\TestTemplate;
 use Illuminate\Support\Facades\DB;
 
@@ -80,7 +80,7 @@ class TeacherAssessmentService
             // 2. Insert selected questions
             foreach ($data['question_ids'] as $questionId) {
 
-                teacherAssessmentQuestion::create([
+                TeacherAssessmentQuestion::create([
                     'teacher_assessment_id' => $teacherAssessment->id,
                     'question_id' => $questionId,
                 ]);

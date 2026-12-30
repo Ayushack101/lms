@@ -5,7 +5,7 @@ use App\Models\TestTemplate;
 use App\Models\TeacherAssessment;
 use App\Models\StudentAssessmentAttempt;
 use App\Models\StudentAssessmentAnswer;
-use App\Models\teacherAssessmentQuestion;
+use App\Models\TeacherAssessmentQuestion;
 use Illuminate\Support\Facades\DB;
 
 class StudentAssessmentService
@@ -20,7 +20,7 @@ class StudentAssessmentService
 
 public function getQuestionsByAssessmentId(int $assessmentId)
 {
-    return teacherAssessmentQuestion::with('question')
+    return TeacherAssessmentQuestion::with('question')
         ->where('teacher_assessment_id', $assessmentId)
         ->get();
 }
