@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\Question;
 use App\Models\TeacherAiWork;
 use App\Models\TeacherAssessment;
-use App\Models\teacherAssessmentQuestion;
+use App\Models\TeacherAssessmentQuestion;
 use App\Models\TestTemplate;
 use Illuminate\Support\Facades\DB;
 
@@ -106,7 +106,7 @@ class TeacherAiWorkService
             // 5. Link Questions with Teacher Assessment
             foreach ($questionIds as $questionId) {
 
-                teacherAssessmentQuestion::create([
+                TeacherAssessmentQuestion::create([
                     'teacher_assessment_id' => $teacherAssessment->id,
                     'question_id' => $questionId,
                 ]);
@@ -230,13 +230,13 @@ class TeacherAiWorkService
             }
 
             // 8. Update Assessment Questions
-            teacherAssessmentQuestion::where(
+            TeacherAssessmentQuestion::where(
                 'teacher_assessment_id',
                 $teacherAssessment->id
             )->delete();
 
             foreach ($questionIds as $questionId) {
-                teacherAssessmentQuestion::create([
+                TeacherAssessmentQuestion::create([
                     'teacher_assessment_id' => $teacherAssessment->id,
                     'question_id' => $questionId,
                 ]);
@@ -269,7 +269,7 @@ class TeacherAiWorkService
             if ($teacherAssessment) {
 
                 // Delete assessment questions (pivot records only)
-                teacherAssessmentQuestion::where(
+                TeacherAssessmentQuestion::where(
                     'teacher_assessment_id',
                     $teacherAssessment->id
                 )->delete();

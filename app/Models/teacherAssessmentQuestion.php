@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class teacherAssessmentQuestion extends Model
+class TeacherAssessmentQuestion extends Model
 {
     //
     protected $fillable = [
